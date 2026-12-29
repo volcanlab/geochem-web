@@ -1,0 +1,155 @@
+{
+ "no_expuestas": {
+  "comunes": [
+   "groupby",
+   "show",
+   "linestyle",
+   "vertsize",
+   "verts",
+   "fmt_plt",
+   "fmt_str",
+   "report"
+  ],
+  "harker": [
+   "legend",
+   "legend_loc",
+   "legend_bbox_to_anchor",
+   "legend_ncol"
+  ],
+  "spider": [
+   "colors",
+   "markers",
+   "label"
+  ],
+  "stiff": [
+   "labelsize"
+  ],
+  "ternary": [
+   "triangle",
+   "factors"
+  ],
+  "AFM": [
+   "closure"
+  ],
+  "todas_menos_spider": [
+   "dropna"
+  ],
+  "pearce_cann": [
+   "grid"
+  ]
+ },
+ "anchos": [
+  "TAS",
+  "winchester_floyd",
+  "K2O_SiO2",
+  "miyashiro",
+  "shand",
+  "shervais",
+  "cr_y",
+  "pearce_granite",
+  "sr_y",
+  "la_yb",
+  "scatter"
+ ],
+ "ejes": {
+  "scatter": {
+   "x_col": [
+    "SiO2",
+    "Cl"
+   ],
+   "y_col": [
+    "MgO",
+    "Na"
+   ]
+  },
+  "ternary": {
+   "columns": [
+    [
+     "Rb",
+     "SO4"
+    ],
+    [
+     "Ba",
+     "Cl"
+    ],
+    [
+     "Sr",
+     "HCO3"
+    ]
+   ]
+  }
+ },
+ "alias": {
+  "scheme": "esquema_tas",
+  "I&B71": "irvine",
+  "scale": "escala_stiff"
+ },
+ "controles": {
+  "fe2_fraction": {
+   "min": 0.01
+  },
+  "tamano": {
+   "destino": "figura",
+   "clave": "tamano",
+   "tipo": "numeros",
+   "cantidad": 2,
+   "min": 3,
+   "max": 20,
+   "vacio": true,
+   "ayuda": true
+  },
+  "ms": {
+   "min": 1,
+   "max": 20,
+   "paso": 0.5
+  },
+  "marker": {
+   "opciones": [
+    {
+     "valor": "o"
+    },
+    {
+     "valor": "s"
+    },
+    {
+     "valor": "^"
+    },
+    {
+     "valor": "D"
+    },
+    {
+     "valor": "v"
+    },
+    {
+     "valor": "*"
+    },
+    {
+     "valor": "x"
+    }
+   ]
+  },
+  "markersize": {
+   "min": 1,
+   "max": 20,
+   "paso": 0.5,
+   "vacio": true
+  },
+  "max_gap": {
+   "max": 30,
+   "paso": 1,
+   "vacio": true
+  },
+  "tolerance": {
+   "min": 0.1,
+   "max": 100,
+   "paso": 0.5
+  },
+  "ncols": {
+   "max": 8,
+   "paso": 1
+  },
+  "temperatures": {
+   "vacio": true
+  }
+ }
+}

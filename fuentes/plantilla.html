@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Geochemical diagrams of rocks and waters with the Python library geochem, in the browser.">
+<title>geochem-web</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 15 14H1z' fill='%23a63c17'/%3E%3C/svg%3E">
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="saltar" href="#resultado" data-t="u.saltar"></a>
+<header>
+  <div>
+    <h1 data-t="u.titulo"></h1>
+    <p data-t="u.intro"></p>
+  </div>
+  <div id="motor" class="motor">
+    <button type="button" id="idioma" class="idioma" data-t="u.idioma" data-t-aria="u.idioma.aria"></button>
+    <p id="motor-texto" role="status"></p>
+    <progress id="motor-avance" max="5" value="0" data-t-aria="u.avance.aria"></progress>
+    <button type="button" id="motor-reintentar" data-t="u.reintentar" hidden></button>
+  </div>
+</header>
+<noscript><p class="error">This page needs JavaScript. · Esta página necesita JavaScript.</p></noscript>
+
+<main>
+<div class="controles">
+  <section aria-labelledby="t-datos">
+    <h2 id="t-datos" data-t="u.datos"></h2>
+    <div id="zona" class="zona">
+      <label for="archivo" data-t="u.archivo"></label>
+      <input type="file" id="archivo" accept=".csv,.txt,.tsv,.xlsx,.xlsm,text/csv">
+      <p class="nota" data-t="u.archivo.ayuda"></p>
+    </div>
+    <p class="fila"><span data-t="u.sin_datos"></span>
+      <button type="button" class="enlace" data-ejemplo="rocas" data-t="u.ej_rocas"></button>
+      <button type="button" class="enlace" data-ejemplo="aguas" data-t="u.ej_aguas"></button>
+      <span class="nota" data-t="u.ej_nota"></span></p>
+    <div id="lectura" hidden>
+      <div class="rejilla" id="formato-csv">
+        <div><label for="separador" data-t="u.separador"></label>
+          <select id="separador"><option value="auto" data-t="u.detectar"></option><option value="," data-t="u.coma"></option><option value=";" data-t="u.punto_coma"></option><option value="tab" data-t="u.tabulador"></option></select></div>
+        <div><label for="decimal" data-t="u.decimal"></label>
+          <select id="decimal"><option value="auto" data-t="u.detectar"></option><option value="." data-t="u.dec_punto"></option><option value="," data-t="u.dec_coma"></option></select></div>
+        <div><label for="codificacion" data-t="u.codificacion"></label>
+          <select id="codificacion"><option value="auto" data-t="u.detectar"></option><option value="utf-8">UTF-8</option><option value="latin-1">Latin-1</option></select></div>
+      </div>
+      <div id="caja-hoja" hidden><label for="hoja" data-t="u.hoja"></label><select id="hoja"></select></div>
+      <p id="resumen" class="resumen"></p>
+      <ul id="avisos-lectura" class="avisos"></ul>
+      <details id="caja-vista"><summary data-t="u.vista"></summary>
+        <div class="deslizable" tabindex="0" role="region" data-t-aria="u.vista"><table id="vista"></table></div>
+      </details>
+    </div>
+    <fieldset class="pasos">
+      <legend data-t="u.preproceso"></legend>
+      <div id="pasos"></div>
+    </fieldset>
+  </section>
+
+  <section aria-labelledby="t-diagrama">
+    <h2 id="t-diagrama" data-t="u.diagrama"></h2>
+    <label for="diagrama" data-t="u.tipo"></label>
+    <select id="diagrama"></select>
+    <p id="diagrama-resumen"></p>
+    <p id="diagrama-alcance" class="alcance"></p>
+    <div id="argumentos"></div>
+    <div id="decisiones" role="status" tabindex="-1"></div>
+  </section>
+
+  <section>
+    <details id="caja-columnas"><summary id="columnas-cabecera"></summary>
+      <div id="columnas"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="t-opciones">
+    <h2 id="t-opciones" data-t="u.opciones"></h2>
+    <label for="grupo" data-t="u.grupo"></label>
+    <select id="grupo"></select>
+    <div id="opciones"></div>
+    <details><summary data-t="u.formato"></summary><div id="opciones-formato"></div></details>
+  </section>
+
+  <div class="accion">
+    <button type="button" id="graficar" class="principal" data-t="u.graficar" disabled></button>
+    <button type="button" id="cancelar" data-t="u.cancelar" hidden></button>
+    <p id="estado" role="status"></p>
+  </div>
+</div>
+
+<section id="resultado" class="resultado" aria-labelledby="t-figura" tabindex="-1">
+  <h2 id="t-figura" data-t="u.figura"></h2>
+  <div id="error" class="error" role="alert" hidden></div>
+  <p id="vacio" class="vacio" data-t="u.vacio"></p>
+  <div id="salida" hidden>
+    <p id="antigua" class="antigua" data-t="u.antigua" hidden></p>
+    <figure><img id="imagen" alt=""><figcaption id="conteo"></figcaption></figure>
+    <div class="fila descargas">
+      <button type="button" id="bajar-svg" data-t="u.svg"></button>
+      <button type="button" id="bajar-png" data-t="u.png"></button>
+      <span class="fila"><label for="texto-svg" data-t="u.texto_svg"></label>
+        <select id="texto-svg"><option value="none" data-t="u.svg_editable"></option><option value="path" data-t="u.svg_trazos"></option></select></span>
+    </div>
+    <h3 data-t="u.avisos"></h3>
+    <ul id="avisos" class="avisos"></ul>
+    <details><summary data-t="u.originales"></summary><pre id="original" tabindex="0"></pre></details>
+    <h3 data-t="u.codigo"></h3>
+    <p class="nota" data-t="u.codigo.ayuda"></p>
+    <button type="button" id="copiar"></button>
+    <pre id="codigo" tabindex="0"></pre>
+    <h3 data-t="u.referencias"></h3>
+    <ul id="referencias" class="referencias"></ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <details><summary data-t="u.f_donde"></summary><p data-t="u.f_donde.texto"></p></details>
+  <details><summary data-t="u.f_inicio"></summary><p data-t="u.f_inicio.texto"></p>
+    <pre>python3 -m http.server --bind 127.0.0.1 8765</pre></details>
+  <details><summary data-t="u.f_fuera"></summary><p data-t="u.f_fuera.texto"></p>
+    <pre>pip install "geochem=={{GEOCHEM}}"</pre>
+    <p><span data-t="u.f_docs"></span> <a href="https://github.com/volcanlab/geochem" rel="noopener noreferrer">github.com/volcanlab/geochem</a></p></details>
+  <details><summary data-t="u.f_citar"></summary>
+    <p>Palma, J. L. (2026). <cite>geochem</cite> (Version {{GEOCHEM}}) [Software]. Zenodo. <a href="https://doi.org/{{DOI}}" rel="noopener noreferrer">doi:{{DOI}}</a>. <span data-t="u.f_citar.texto"></span></p></details>
+  <p class="nota">geochem {{GEOCHEM}} · Pyodide {{PYODIDE}}. <span data-t="u.pie"></span></p>
+</footer>
+<script type="application/json" id="recursos">{{RECURSOS}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

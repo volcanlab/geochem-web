@@ -1,0 +1,17 @@
+# Resultados de las pruebas: figuras, capturas y mediciones
+evidencia/
+
+# Datos propios que no deben publicarse por error
+*.csv
+*.tsv
+*.txt
+*.xls
+*.xlsx
+*.xlsm
+!fuentes/synthetic_example_waters.csv
+!fuentes/synthetic_example_rocks.csv
+
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store

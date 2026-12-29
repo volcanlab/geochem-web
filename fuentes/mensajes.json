@@ -1,0 +1,115 @@
+{
+ "errores": [
+  [
+   "FeOT cannot be calculated in (\\d+) samples.*",
+   "g.0"
+  ],
+  [
+   "No sample can be drawn",
+   "g.1"
+  ],
+  [
+   "There are (\\d+) samples to draw, and the limit is (\\d+)\\..*",
+   "g.2"
+  ],
+  [
+   "Repeated columns: (.*?), without.*",
+   "g.3"
+  ],
+  [
+   "fmt\\['groupby'\\] cannot be '(.*?)'.*",
+   "g.4"
+  ],
+  [
+   "The (?:norm|projection) needs 'FeO' and 'Fe2O3'.*",
+   "g.5"
+  ],
+  [
+   "None of the elements is in the data.*",
+   "g.6"
+  ],
+  [
+   "Required columns not found.*?: (.*)",
+   "g.7"
+  ],
+  [
+   "No columns to parse from file.*",
+   "g.8"
+  ],
+  [
+   "Error tokenizing data\\..*line (\\d+).*",
+   "g.9"
+  ],
+  [
+   ".*(?:File is not a zip file|not a zip).*",
+   "g.10"
+  ],
+  [
+   "[\\s\\S]*(?:ParseException|ParseFatalException|Expected end of text|Unknown symbol)[\\s\\S]*",
+   "g.11"
+  ]
+ ],
+ "codigos": [
+  "adjustments",
+  "alkalinity",
+  "approximate_closure",
+  "area_limits",
+  "area_inside",
+  "area_estimates",
+  "area_gaps",
+  "areas",
+  "basalt_range",
+  "below_limit",
+  "gap_too_large",
+  "bridged_gaps",
+  "charge_balance",
+  "closure_disabled",
+  "closure_unavailable",
+  "comma_text",
+  "coordinate_y",
+  "element_missing",
+  "empty_norm",
+  "excluded",
+  "feldspathoids",
+  "group_missing",
+  "impossible_values",
+  "insufficient_silica",
+  "invalid_composition",
+  "invalid_norm",
+  "invalid_projection",
+  "invalid_ratio",
+  "invalid_text",
+  "invalid_water",
+  "iron_text",
+  "low_granitic",
+  "low_quartz",
+  "mg_number",
+  "missing_iron",
+  "missing_oxides",
+  "missing_value",
+  "no_adjustments",
+  "no_data",
+  "no_estimate",
+  "no_feldspar",
+  "no_normalization",
+  "not_normalized",
+  "note_shown",
+  "only_olivine",
+  "only_plagioclase",
+  "optional_missing",
+  "outside_triangle",
+  "oxide_estimate",
+  "partial_closure",
+  "plotted",
+  "silica_column_missing",
+  "silica_missing",
+  "silica_range",
+  "single_oxide",
+  "spider_summary",
+  "trace_units",
+  "undefined_anor",
+  "zero_removed",
+  "zero_total",
+  "zero_value"
+ ]
+}

@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PFMCLx4+QpEc50Eoras97dwOBm4RB2Ki4PMWZ4CVrI8=' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.29.3/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.29.3/full/ https://pypi.org/ https://files.pythonhosted.org/; style-src 'sha256-BdqeYy5462o48f6gY1ENw4c8p6L6URHxMp6zbCsbOcs='; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Geochemical diagrams of rocks and waters with the Python library geochem, in the browser.">
+<title>geochem-web</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 15 14H1z' fill='%23a63c17'/%3E%3C/svg%3E">
+<style>:root{--tinta:#20242a;--suave:#59616c;--papel:#f3f4f2;--panel:#fff;--linea:#d3d7da;--brasa:#a63c17;--brasa-osc:#842d0f;--ceniza:#e9ecea;--alerta:#fdf3dc;--alerta-l:#c98a10;--mal:#fbe9e7;--mal-l:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:1.45rem;line-height:1.2;margin:0}
+h2{font-size:1.05rem;margin:0 0 .6rem}
+h3{font-size:.98rem;margin:1.3rem 0 .4rem}
+p{margin:.45rem 0}
+a{color:var(--brasa-osc)}
+.saltar{position:absolute;left:-999px}
+.saltar:focus{left:1rem;top:.5rem;background:var(--panel);padding:.5rem;z-index:5}
+header{display:flex;gap:1.5rem;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:var(--tinta);color:#fff;border-bottom:4px solid var(--brasa)}
+header p{margin:.25rem 0 0;color:#dfe3e6;max-width:65ch}
+.motor{flex:0 0 17rem;font-size:.88rem}
+.motor p{color:#fff;margin:0 0 .3rem;overflow-wrap:anywhere}
+.motor.falla{flex-basis:26rem}
+.idioma{float:right;min-height:2rem;padding:.1rem .8rem;margin:0 0 .4rem .6rem;background:transparent;color:#fff;border-color:#aab2b9}
+.idioma:hover:not(:disabled){background:#3b424a}
+progress{clear:both}
+progress{width:100%;height:.5rem;accent-color:#e8845f}
+main{display:grid;grid-template-columns:minmax(24rem,29rem) minmax(0,1fr);gap:1.25rem;padding:1.25rem 1.5rem;max-width:1600px;margin:auto;align-items:start}
+.controles{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;min-width:0}
+main section{background:var(--panel);border:1px solid var(--linea);border-radius:.5rem;padding:1rem;min-width:0}
+.resultado{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}
+.resultado:focus{outline:none}
+label{display:block;font-size:.9rem;font-weight:600}
+select,input[type=text],input[type=number],textarea{display:block;width:100%;min-height:2.4rem;margin-top:.2rem;padding:.35rem .5rem;font:inherit;font-weight:400;color:inherit;background:#fff;border:1px solid #7b858e;border-radius:.3rem}
+input[type=file]{display:block;width:100%;margin-top:.35rem;font:inherit}
+input[type=checkbox]{width:1.1rem;height:1.1rem;margin:.15rem .5rem 0 0;flex:none;accent-color:var(--brasa)}
+button{font:inherit;min-height:2.4rem;padding:.35rem .9rem;border:1px solid #7b858e;border-radius:.3rem;background:#fff;color:var(--tinta);cursor:pointer}
+button:hover:not(:disabled){background:var(--ceniza)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.principal{background:var(--brasa);border-color:var(--brasa-osc);color:#fff;font-weight:700;padding-inline:2rem}
+.principal:hover:not(:disabled){background:var(--brasa-osc)}
+.enlace{border:0;padding:0 .15rem;min-height:1.8rem;background:none;color:var(--brasa-osc);text-decoration:underline}
+:focus-visible{outline:3px solid #2a6fdb;outline-offset:2px}
+.zona{border:2px dashed #a9b1b7;border-radius:.4rem;padding:.75rem}
+.zona.encima{border-color:var(--brasa);background:var(--alerta)}
+.nota{color:var(--suave);font-size:.85rem;font-weight:400}
+.fila{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:.6rem;margin-top:.6rem;align-items:end}
+.rejilla .campo{margin:0}
+.resumen{font-weight:600;overflow-wrap:anywhere}
+.alcance{border-left:3px solid var(--alerta-l);padding-left:.6rem;font-size:.9rem}
+summary{cursor:pointer;padding:.3rem 0;font-weight:600;font-size:.92rem}
+.deslizable{overflow:auto;max-height:18rem;border:1px solid var(--linea)}
+table{border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+th,td{padding:.25rem .5rem;border-bottom:1px solid var(--linea);text-align:left;white-space:nowrap;max-width:16rem;overflow:hidden;text-overflow:ellipsis}
+th{background:var(--ceniza);position:sticky;top:0}
+.campo{margin-top:.7rem}
+.sangria{margin:0 0 0 1.65rem}
+.apagada{opacity:.65}
+.pasos{border-top:1px solid var(--linea);margin-top:1rem;padding-top:.7rem}
+.pasos legend{float:left;width:100%;font-size:1rem}
+.pasos legend+*{clear:both}
+#caja-columnas>summary{font-size:.95rem;overflow-wrap:anywhere}
+.nombres{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;overflow-wrap:anywhere}
+.aceptada{font-size:.87rem;border-left:3px solid #6b8797;padding-left:.6rem;overflow-wrap:anywhere}
+#decisiones:focus{outline:none}
+caption{text-align:left;font-weight:600;padding:.3rem .5rem}
+.casilla{display:flex;font-weight:400;align-items:flex-start;margin-top:.55rem}
+.sugerencia,.peligro{background:var(--alerta);border-left:3px solid var(--alerta-l);padding:.3rem .6rem;font-size:.87rem;overflow-wrap:anywhere}
+.sugerencia button{min-height:2rem;padding:.1rem .7rem;margin-left:.4rem}
+.lista-col{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.1rem .5rem;max-height:13rem;overflow:auto;border:1px solid var(--linea);border-radius:.3rem;padding:.4rem;margin-top:.2rem}
+.lista-col .casilla{margin:0;overflow-wrap:anywhere}
+fieldset{border:0;margin:.7rem 0 0;padding:0;min-width:0}
+legend{padding:0;font-size:.9rem;font-weight:600}
+.accion{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;background:var(--papel);padding:.7rem 0;border-top:1px solid var(--linea)}
+.accion p{margin:0;flex:1 1 9rem;font-size:.9rem}
+.vacio{padding:5rem 1rem;text-align:center;color:var(--suave)}
+figure{margin:0}
+#imagen{display:block;max-width:100%;max-height:72vh;margin:auto;background:#fff}
+figcaption{text-align:center;font-weight:600;padding:.5rem}
+.descargas{justify-content:center;border-block:1px solid var(--linea);padding:.6rem 0}
+.descargas label{display:flex;align-items:center;gap:.4rem;font-weight:400}
+.descargas select{width:auto;margin:0}
+.avisos{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.4rem}
+.avisos li{border-left:4px solid #6b8797;background:#eef3f5;padding:.4rem .7rem;font-size:.92rem;overflow-wrap:anywhere}
+.avisos li.aviso{border-color:var(--alerta-l);background:var(--alerta)}
+.error{border-left:4px solid var(--mal-l);background:var(--mal);padding:.7rem 1rem;color:var(--tinta);overflow-wrap:anywhere}
+.antigua{background:var(--alerta);border-left:4px solid var(--alerta-l);padding:.5rem .8rem}
+pre{overflow:auto;max-height:24rem;background:#23282e;color:#edf0f2;padding:.8rem;border-radius:.3rem;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:.4rem 0}
+.referencias{padding-left:1.1rem;font-size:.88rem;overflow-wrap:anywhere}
+footer{max-width:1600px;margin:auto;padding:.5rem 1.5rem 2rem}
+footer details{max-width:80ch}
+@media (max-width:62rem){
+ main{grid-template-columns:minmax(0,1fr);padding:1rem}
+ .resultado{position:static;max-height:none}
+ header{flex-direction:column;align-items:stretch;padding:1rem;gap:.7rem}
+ .motor,.motor.falla{flex:none}
+}
+@media (max-width:30rem){
+ .descargas button{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<a class="saltar" href="#resultado" data-t="u.saltar"></a>
+<header>
+  <div>
+    <h1 data-t="u.titulo"></h1>
+    <p data-t="u.intro"></p>
+  </div>
+  <div id="motor" class="motor">
+    <button type="button" id="idioma" class="idioma" data-t="u.idioma" data-t-aria="u.idioma.aria"></button>
+    <p id="motor-texto" role="status"></p>
+    <progress id="motor-avance" max="5" value="0" data-t-aria="u.avance.aria"></progress>
+    <button type="button" id="motor-reintentar" data-t="u.reintentar" hidden></button>
+  </div>
+</header>
+<noscript><p class="error">This page needs JavaScript. · Esta página necesita JavaScript.</p></noscript>
+
+<main>
+<div class="controles">
+  <section aria-labelledby="t-datos">
+    <h2 id="t-datos" data-t="u.datos"></h2>
+    <div id="zona" class="zona">
+      <label for="archivo" data-t="u.archivo"></label>
+      <input type="file" id="archivo" accept=".csv,.txt,.tsv,.xlsx,.xlsm,text/csv">
+      <p class="nota" data-t="u.archivo.ayuda"></p>
+    </div>
+    <p class="fila"><span data-t="u.sin_datos"></span>
+      <button type="button" class="enlace" data-ejemplo="rocas" data-t="u.ej_rocas"></button>
+      <button type="button" class="enlace" data-ejemplo="aguas" data-t="u.ej_aguas"></button>
+      <span class="nota" data-t="u.ej_nota"></span></p>
+    <div id="lectura" hidden>
+      <div class="rejilla" id="formato-csv">
+        <div><label for="separador" data-t="u.separador"></label>
+          <select id="separador"><option value="auto" data-t="u.detectar"></option><option value="," data-t="u.coma"></option><option value=";" data-t="u.punto_coma"></option><option value="tab" data-t="u.tabulador"></option></select></div>
+        <div><label for="decimal" data-t="u.decimal"></label>
+          <select id="decimal"><option value="auto" data-t="u.detectar"></option><option value="." data-t="u.dec_punto"></option><option value="," data-t="u.dec_coma"></option></select></div>
+        <div><label for="codificacion" data-t="u.codificacion"></label>
+          <select id="codificacion"><option value="auto" data-t="u.detectar"></option><option value="utf-8">UTF-8</option><option value="latin-1">Latin-1</option></select></div>
+      </div>
+      <div id="caja-hoja" hidden><label for="hoja" data-t="u.hoja"></label><select id="hoja"></select></div>
+      <p id="resumen" class="resumen"></p>
+      <ul id="avisos-lectura" class="avisos"></ul>
+      <details id="caja-vista"><summary data-t="u.vista"></summary>
+        <div class="deslizable" tabindex="0" role="region" data-t-aria="u.vista"><table id="vista"></table></div>
+      </details>
+    </div>
+    <fieldset class="pasos">
+      <legend data-t="u.preproceso"></legend>
+      <div id="pasos"></div>
+    </fieldset>
+  </section>
+
+  <section aria-labelledby="t-diagrama">
+    <h2 id="t-diagrama" data-t="u.diagrama"></h2>
+    <label for="diagrama" data-t="u.tipo"></label>
+    <select id="diagrama"></select>
+    <p id="diagrama-resumen"></p>
+    <p id="diagrama-alcance" class="alcance"></p>
+    <div id="argumentos"></div>
+    <div id="decisiones" role="status" tabindex="-1"></div>
+  </section>
+
+  <section>
+    <details id="caja-columnas"><summary id="columnas-cabecera"></summary>
+      <div id="columnas"></div>
+    </details>
+  </section>
+
+  <section aria-labelledby="t-opciones">
+    <h2 id="t-opciones" data-t="u.opciones"></h2>
+    <label for="grupo" data-t="u.grupo"></label>
+    <select id="grupo"></select>
+    <div id="opciones"></div>
+    <details><summary data-t="u.formato"></summary><div id="opciones-formato"></div></details>
+  </section>
+
+  <div class="accion">
+    <button type="button" id="graficar" class="principal" data-t="u.graficar" disabled></button>
+    <button type="button" id="cancelar" data-t="u.cancelar" hidden></button>
+    <p id="estado" role="status"></p>
+  </div>
+</div>
+
+<section id="resultado" class="resultado" aria-labelledby="t-figura" tabindex="-1">
+  <h2 id="t-figura" data-t="u.figura"></h2>
+  <div id="error" class="error" role="alert" hidden></div>
+  <p id="vacio" class="vacio" data-t="u.vacio"></p>
+  <div id="salida" hidden>
+    <p id="antigua" class="antigua" data-t="u.antigua" hidden></p>
+    <figure><img id="imagen" alt=""><figcaption id="conteo"></figcaption></figure>
+    <div class="fila descargas">
+      <button type="button" id="bajar-svg" data-t="u.svg"></button>
+      <button type="button" id="bajar-png" data-t="u.png"></button>
+      <span class="fila"><label for="texto-svg" data-t="u.texto_svg"></label>
+        <select id="texto-svg"><option value="none" data-t="u.svg_editable"></option><option value="path" data-t="u.svg_trazos"></option></select></span>
+    </div>
+    <h3 data-t="u.avisos"></h3>
+    <ul id="avisos" class="avisos"></ul>
+    <details><summary data-t="u.originales"></summary><pre id="original" tabindex="0"></pre></details>
+    <h3 data-t="u.codigo"></h3>
+    <p class="nota" data-t="u.codigo.ayuda"></p>
+    <button type="button" id="copiar"></button>
+    <pre id="codigo" tabindex="0"></pre>
+    <h3 data-t="u.referencias"></h3>
+    <ul id="referencias" class="referencias"></ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <details><summary data-t="u.f_donde"></summary><p data-t="u.f_donde.texto"></p></details>
+  <details><summary data-t="u.f_inicio"></summary><p data-t="u.f_inicio.texto"></p>
+    <pre>python3 -m http.server --bind 127.0.0.1 8765</pre></details>
+  <details><summary data-t="u.f_fuera"></summary><p data-t="u.f_fuera.texto"></p>
+    <pre>pip install "geochem==0.9.2"</pre>
+    <p><span data-t="u.f_docs"></span> <a href="https://github.com/volcanlab/geochem" rel="noopener noreferrer">github.com/volcanlab/geochem</a></p></details>
+  <details><summary data-t="u.f_citar"></summary>
+    <p>Palma, J. L. (2026). <cite>geochem</cite> (Version 0.9.2) [Software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25769788" rel="noopener noreferrer">doi:10.5281/zenodo.25769788</a>. <span data-t="u.f_citar.texto"></span></p></details>
+  <p class="nota">geochem 0.9.2 · Pyodide 0.29.3. <span data-t="u.pie"></span></p>
+</footer>
+<script type="application/json" id="recursos">{"config":{"geochem":"0.9.2","pyodide":"0.29.3","openpyxl":"3.1.5","doi_version":"10.5281/zenodo.25769788","doi_todas":"10.5281/zenodo.25668593","descarga_mb":22},"catalogo":{"no_expuestas":{"comunes":["groupby","show","linestyle","vertsize","verts","fmt_plt","fmt_str","report"],"harker":["legend","legend_loc","legend_bbox_to_anchor","legend_ncol"],"spider":["colors","markers","label"],"stiff":["labelsize"],"ternary":["triangle","factors"],"AFM":["closure"],"todas_menos_spider":["dropna"],"pearce_cann":["grid"]},"anchos":["TAS","winchester_floyd","K2O_SiO2","miyashiro","shand","shervais","cr_y","pearce_granite","sr_y","la_yb","scatter"],"ejes":{"scatter":{"x_col":["SiO2","Cl"],"y_col":["MgO","Na"]},"ternary":{"columns":[["Rb","SO4"],["Ba","Cl"],["Sr","HCO3"]]}},"alias":{"scheme":"esquema_tas","I&B71":"irvine","scale":"escala_stiff"},"controles":{"fe2_fraction":{"min":0.01},"tamano":{"destino":"figura","clave":"tamano","tipo":"numeros","cantidad":2,"min":3,"max":20,"vacio":true,"ayuda":true},"ms":{"min":1,"max":20,"paso":0.5},"marker":{"opciones":[{"valor":"o"},{"valor":"s"},{"valor":"^"},{"valor":"D"},{"valor":"v"},{"valor":"*"},{"valor":"x"}]},"markersize":{"min":1,"max":20,"paso":0.5,"vacio":true},"max_gap":{"max":30,"paso":1,"vacio":true},"tolerance":{"min":0.1,"max":100,"paso":0.5},"ncols":{"max":8,"paso":1},"temperatures":{"vacio":true}}},"motor":"\"\"\"Motor de la página: lee la tabla, llama a geochem y explica lo que informa.\n\nSe ejecuta en Pyodide, dentro de un Web Worker, y también en Python normal (pruebas).\nNo conoce el navegador: recibe bytes y diccionarios, y devuelve diccionarios que se\npueden convertir a JSON. Cada gráfico se describe con un plan, y ese mismo plan\nproduce la figura y el código equivalente que ve el estudiante.\n\nLos avisos y errores salen como una clave y sus datos; el texto de cada idioma está en\ntextos.en.json y textos.es.json, y lo escribe la página.\n\"\"\"\n\nimport csv\nimport io\nimport json\nimport re\nimport unicodedata\nimport warnings\nimport zipfile\nfrom collections import Counter\nfrom contextlib import redirect_stdout\nfrom functools import lru_cache\nfrom pprint import pformat\nfrom typing import Any, Callable, Dict, List, Optional, Tuple\n\nimport matplotlib\n\nmatplotlib.use(\"Agg\")\n\nimport matplotlib.pyplot as plt  # noqa: E402\nimport numpy as np  # noqa: E402\nimport pandas as pd  # noqa: E402\n\nimport geochem  # noqa: E402\nimport geochem.plt as gc  # noqa: E402\nfrom geochem.preproc import (preproc_calculate_feot,  # noqa: E402\n                             preproc_make_numeric_columns, preproc_strip_whitespace)\n\nIDIOMA = \"en\"  # de los errores que se muestran sin pasar por la página\nFILAS_VISTA = 8\nCOLUMNAS_VISTA = 40\nMAX_FILAS = 100_000\nMAX_COLUMNAS = 500\nMAX_MB_DESCOMPRIMIDO = 150\nMAX_GRUPOS = 50\nSEPARADORES = (\",\", \";\", \"\\t\")\nHIERRO = (\"FeOT\", \"FeO\", \"Fe2O3\")\nPASOS = (\"espacios\", \"nombres\", \"numeros\", \"feot\")\n# Qué unidades espera un diagrama: las de rocas, o las opciones de geochem para aguas\nCONTEXTOS = (\"rocas\", \"mg/L\", \"ug/L\", \"meq/L\")\n\n_catalogo: Dict[str, Any] = {}\n_funciones: Dict[str, Any] = {}\n_mensajes: Dict[str, Any] = {}\n_textos: Dict[str, Dict[str, str]] = {}\n_estado: Dict[str, Any] = {\"tabla\": None, \"textos\": None, \"lectura\": None, \"fig\": None,\n                           \"nombre\": \"\", \"figura\": 0, \"repetidas\": {}}\n\n\n# --- Textos -----------------------------------------------------------------\n\ndef texto(clave: str, datos: Optional[Dict[str, Any]] = None,\n          idioma: Optional[str] = None) -> str:\n    \"\"\"Escribe un texto del diccionario con sus datos, igual que t() en app.js.\"\"\"\n    idioma = idioma or IDIOMA\n\n    def mostrar(valor: Any) -> str:\n        if isinstance(valor, dict):\n            return texto(valor[\"clave\"], valor.get(\"datos\"), idioma)\n        if isinstance(valor, list):\n            return \", \".join(mostrar(item) for item in valor)\n        return str(valor)\n\n    return re.sub(r\"\\{(\\w+)\\}\", lambda marca: mostrar((datos or {})[marca.group(1)])\n                  if marca.group(1) in (datos or {}) else marca.group(0),\n                  _textos[idioma][clave])\n\n\nclass ErrorGUI(Exception):\n    \"\"\"Problema con los datos o las opciones, con la clave de su explicación.\"\"\"\n\n    def __init__(self, clave: str, **datos: Any) -> None:\n        super().__init__(clave)\n        self.clave, self.datos = clave, datos\n\n    def __str__(self) -> str:\n        return texto(self.clave, self.datos)\n\n\ndef _aviso(nivel: str, clave: str, original: str = \"\", **datos: Any) -> Dict[str, Any]:\n    return {\"nivel\": nivel, \"clave\": clave, \"original\": original,\n            \"datos\": {**datos, \"original\": original}}\n\n\n# --- Catálogo ---------------------------------------------------------------\n\ndef configurar(recursos_json: str) -> Dict[str, Any]:\n    \"\"\"Adapta el catálogo de la rueda a los controles del navegador.\"\"\"\n    recursos = json.loads(recursos_json)\n    if geochem.__version__ != recursos[\"version\"]:\n        raise ErrorGUI(\"e.version\", catalogo=recursos[\"version\"], instalada=geochem.__version__)\n    origen = gc.catalog()\n    if origen[\"schema_version\"] != \"1.0\":\n        raise ValueError(\"Unsupported geochem catalog schema\")\n    _textos.update(recursos[\"textos\"])\n    _mensajes[\"errores\"] = [(re.compile(patron, re.S), clave)\n                            for patron, clave in recursos[\"mensajes\"][\"errores\"]]\n    interpretar.cache_clear()\n    ui = recursos[\"catalogo\"]\n    ocultas = ui[\"no_expuestas\"]\n    componentes = {\"oxidos\": [], \"elementos\": [], \"iones\": [], \"otros\": []}\n    clases = {\"major_oxide\": \"oxidos\", \"element\": \"elementos\", \"ion\": \"iones\", \"variable\": \"otros\"}\n    for tabla, items in origen[\"components\"].items():\n        for item in items:\n            if item[\"unit\"] or tabla == \"waters\":\n                componentes[clases[item[\"kind\"]]].append(item[\"name\"])\n    opciones = dict(ui[\"controles\"])\n    tipos = {\"number\": \"numero\", \"integer\": \"numero\", \"numbers\": \"numeros\", \"choice\": \"opcion\",\n             \"choices\": \"varias\", \"scale\": \"opcion\", \"reference\": \"opcion\", \"marker\": \"opcion\",\n             \"text\": \"texto\", \"boolean\": \"booleano\", \"column\": \"columna_libre\", \"iron\": \"hierro\"}\n    diagramas = []\n    _funciones.clear()\n    for d in origen[\"diagrams\"]:\n        nombre = d[\"id\"]\n        _funciones[nombre] = getattr(gc, nombre)\n        excluir = ocultas[\"comunes\"] + ocultas.get(nombre, [])\n        if nombre != \"spider\":\n            excluir += ocultas[\"todas_menos_spider\"]\n        valores = {}\n        for destino in (\"fmt\", \"opt\"):\n            for campo in d[destino]:\n                clave = campo[\"name\"]\n                if clave in excluir or campo.get(\"ignored\"):\n                    continue\n                id_op = ui[\"alias\"].get(clave, clave)\n                valores[id_op] = None if clave == \"title\" else campo[\"default\"]\n                control = opciones.setdefault(id_op, {})\n                control.update(destino=destino, clave=clave, tipo=tipos[campo[\"type\"]],\n                               ayuda=f\"op.{id_op}.ayuda\" in _textos[\"es\"])\n                for limite in (\"min\", \"max\"):\n                    if limite in campo:\n                        control[limite] = campo[limite]\n                if campo[\"type\"] == \"integer\":\n                    control[\"entero\"] = True\n                if \"choices\" in campo:\n                    lista = [{\"valor\": x[\"value\"]} for x in campo[\"choices\"]]\n                    if clave == \"iron\":\n                        lista = [{\"valor\": \"medido\"}, *lista, {\"valor\": \"razon\"}]\n                    control[\"opciones\"] = lista\n        if d[\"accepts_ax\"]:\n            valores[\"tamano\"] = [8.5, 5] if nombre in ui[\"anchos\"] else None\n        argumentos = []\n        for a in d[\"arguments\"]:\n            arg = {\"nombre\": a[\"name\"], \"defecto\": a[\"default\"]}\n            if a[\"type\"] == \"choice\":\n                arg.update(tipo=\"opcion\", opciones=[{\"valor\": x[\"value\"]} for x in a[\"choices\"]],\n                           defecto=a[\"default\"] or a[\"choices\"][0][\"value\"])\n            elif a[\"type\"] == \"elements\":\n                normalizables = a[\"choices\"]\n                arg.update(tipo=\"elementos\", defecto=\"multielemental\")\n            elif a[\"type\"] == \"column\":\n                arg.update(tipo=\"columna\", defecto=ui[\"ejes\"].get(nombre, {}).get(a[\"name\"], [a[\"default\"]]))\n            elif a.get(\"max_items\") == 3:\n                arg.update(tipo=\"vertices\", defecto=ui[\"ejes\"][nombre][a[\"name\"]])\n            else:\n                arg.update(tipo=\"columnas\", defecto=[x for x in a[\"suggested\"] if x != argumentos[0][\"defecto\"][0]])\n            argumentos.append(arg)\n        reglas = []\n        for regla in d[\"columns\"] if d[\"table\"] != \"any\" else []:\n            if \"from_argument\" in regla or regla[\"if_column_missing\"] == \"index\":\n                continue  # ejes libres, elementos elegidos o rótulos, no componentes\n            items = [({\"una_de\": list(HIERRO)} if x == \"FeOT\" else x)\n                     for x in regla.get(\"all_of\", [])]\n            if \"one_of\" in regla:\n                alternativas = [grupo[0] for grupo in regla[\"one_of\"]]\n                items = [{\"una_de\": list(HIERRO) if \"FeOT\" in alternativas else alternativas}]\n            reglas.append({**regla, \"items\": items})\n        diagramas.append(dict(id=nombre, familia=d[\"family\"], scope=d[\"scope\"],\n                              tabla={\"rocks\": \"rocas\", \"waters\": \"aguas\", \"any\": \"general\"}[d[\"table\"]],\n                              reglas=reglas, argumentos=argumentos, opciones=valores,\n                              retorno=d[\"returns\"], referencias=d[\"references\"]))\n    listas = origen[\"element_lists\"]\n    _catalogo.update(version_geochem=origen[\"geochem_version\"], diagramas=diagramas,\n                     familias=[f[\"id\"] for f in origen[\"families\"]], componentes=componentes,\n                     listas_elementos={\"normalizables\": normalizables, \"multielemental\": listas[\"trace\"],\n                                       \"ree\": [x for x in listas[\"REE\"] if x in normalizables]},\n                     opciones=opciones, no_expuestas=ocultas, referencias=origen[\"references\"])\n    return _catalogo\n\n\ndef _aplica(regla: Dict[str, Any], valores: Dict[str, Any]) -> bool:\n    for clave, condicion in regla.get(\"when\", {}).items():\n        valor = valores[clave]\n        if \"in\" in condicion and valor not in condicion[\"in\"]:\n            return False\n        if \"not_in\" in condicion and valor in condicion[\"not_in\"]:\n            return False\n        if \"contains\" in condicion and not all(x in valor for x in condicion[\"contains\"]):\n            return False\n    return True\n\n\ndef _columnas(diagrama: Dict[str, Any], args: Dict[str, Any], opciones: Dict[str, Any]) -> Tuple[list, list, list]:\n    \"\"\"Resuelve los requisitos y las citas para la variante realmente solicitada.\"\"\"\n    valores = {f\"arg.{a['nombre']}\": args.get(a['nombre'], a['defecto']) for a in diagrama['argumentos']}\n    for nombre, defecto in diagrama[\"opciones\"].items():\n        campo = _catalogo[\"opciones\"][nombre]\n        valor = opciones.get(nombre, defecto)\n        valores[f\"{campo['destino']}.{campo['clave']}\"] = None if nombre == \"iron\" and valor == \"medido\" else valor\n    requeridas, opcionales = [], []\n    for regla in diagrama[\"reglas\"]:\n        if _aplica(regla, valores):\n            if regla[\"role\"] == \"required\":\n                requeridas.extend(regla[\"items\"])\n            else:\n                opcionales.extend(regla[\"all_of\"])\n    referencias = [r[\"id\"] for r in diagrama[\"referencias\"] if _aplica(r, valores)]\n    return requeridas, opcionales, referencias\n\n\ndef _diagrama(identificador: str) -> Dict[str, Any]:\n    for diagrama in _catalogo[\"diagramas\"]:\n        if diagrama[\"id\"] == identificador:\n            return diagrama\n    raise ErrorGUI(\"e.diagrama\")\n\n\n# --- Lectura de la tabla ----------------------------------------------------\n\n_NUMERO_COMA = re.compile(r\"\\s*[\u003c>]?\\s*[+-]?\\d+,\\d+\\s*\")\n_NUMERO_PUNTO = re.compile(r\"\\s*[\u003c>]?\\s*[+-]?\\d+\\.\\d+\\s*\")\n\n\ndef _decodificar(contenido: bytes, codificacion: str) -> Tuple[str, str]:\n    \"\"\"Devuelve el texto y la codificación usada.\"\"\"\n    if contenido.startswith((b\"\\xff\\xfe\", b\"\\xfe\\xff\")):\n        raise ErrorGUI(\"e.utf16\")\n    nulo = contenido.find(b\"\\x00\")\n    if nulo >= 0:  # según la versión, pandas corta la celda sin avisar\n        antes = contenido[:nulo]\n        raise ErrorGUI(\"e.nulo\", fila=antes.count(b\"\\n\") + 1,\n                       posicion=nulo - antes.rfind(b\"\\n\"))\n    if codificacion in (\"auto\", \"utf-8\"):\n        try:\n            return contenido.decode(\"utf-8-sig\"), \"utf-8\"\n        except UnicodeDecodeError:\n            if codificacion == \"utf-8\":\n                raise ErrorGUI(\"e.no_utf8\") from None\n    return contenido.decode(\"latin-1\"), \"latin-1\"\n\n\ndef _detectar_formato(contenido: str) -> Tuple[str, str]:\n    \"\"\"Propone el separador de columnas y el decimal con las primeras filas.\"\"\"\n    def primeras(separador: str) -> List[List[str]]:\n        # Registros completos: un encabezado entre comillas puede ocupar varias líneas\n        filas = csv.reader(io.StringIO(contenido, newline=\"\"), delimiter=separador)\n        con_datos = (fila for fila in filas if any(celda.strip() for celda in fila))\n        return [fila for _, fila in zip(range(30), con_datos)]\n\n    muestras = {separador: primeras(separador) for separador in SEPARADORES}\n    separador = max(muestras, key=lambda sep: len(muestras[sep][0]) if muestras[sep] else 0)\n    celdas = [celda for fila in muestras[separador][1:] for celda in fila]\n    comas = sum(bool(_NUMERO_COMA.fullmatch(celda)) for celda in celdas)\n    puntos = sum(bool(_NUMERO_PUNTO.fullmatch(celda)) for celda in celdas)\n    return separador, \",\" if comas > puntos else \".\"\n\n\ndef abrir_tabla(contenido: Any, nombre: str, opciones: Dict[str, str]) -> Dict[str, Any]:\n    \"\"\"Lee un CSV o un .xlsx y describe sus columnas.\n\n    Args:\n        contenido: Bytes del archivo.\n        nombre: Nombre del archivo, solo para el código equivalente.\n        opciones: 'separador', 'decimal' y 'codificacion' ('auto' los propone), y\n            'hoja' para los libros de Excel.\n\n    Raises:\n        Exception: Si una hoja no se puede leer, el error lleva en 'lectura' la lista de\n            hojas, para que se pueda elegir otra.\n    \"\"\"\n    contenido = bytes(contenido)\n    _estado.update(tabla=None, textos=None, lectura=None, fig=None, repetidas={})\n    plt.close(\"all\")\n    if not contenido.strip():\n        raise ErrorGUI(\"e.vacio\")\n    lectura: Dict[str, Any] = {\"archivo\": nombre, \"decimal\": \".\", \"vacias\": False,\n                               \"nombres\": None}\n    if not nombre.lower().endswith((\".xlsx\", \".xlsm\")):\n        return _abrir(_lector_csv(contenido, opciones, lectura), lectura)\n    lector = _lector_excel(contenido, opciones, lectura)\n    try:\n        return _abrir(lector, lectura)\n    except Exception as error:\n        error.lectura = lectura\n        raise\n\n\ndef _lector_csv(contenido: bytes, opciones: Dict[str, str],\n                lectura: Dict[str, Any]) -> Callable[..., pd.DataFrame]:\n    decodificado, codificacion = _decodificar(contenido,\n                                              opciones.get(\"codificacion\", \"auto\"))\n    if not decodificado.strip():\n        raise ErrorGUI(\"e.vacio\")\n    separador, decimal = _detectar_formato(decodificado)\n    if opciones.get(\"separador\", \"auto\") != \"auto\":\n        separador = opciones[\"separador\"]\n    if opciones.get(\"decimal\", \"auto\") != \"auto\":\n        decimal = opciones[\"decimal\"]\n    if separador not in SEPARADORES or decimal not in (\".\", \",\"):\n        raise ErrorGUI(\"e.formato_no_valido\")\n    if separador == decimal:\n        raise ErrorGUI(\"e.coma_doble\")\n    lectura.update(tipo=\"csv\", separador=separador, decimal=decimal,\n                   codificacion=codificacion)\n    return lambda **extra: pd.read_csv(io.BytesIO(contenido), sep=separador,\n                                       decimal=decimal, encoding=codificacion,\n                                       index_col=False, **extra)\n\n\ndef _lector_excel(contenido: bytes, opciones: Dict[str, str],\n                  lectura: Dict[str, Any]) -> Callable[..., pd.DataFrame]:\n    with zipfile.ZipFile(io.BytesIO(contenido)) as comprimido:\n        expandido = sum(parte.file_size for parte in comprimido.infolist())\n    if expandido > MAX_MB_DESCOMPRIMIDO * 1024 ** 2:\n        raise ErrorGUI(\"e.libro_grande\", maximo=MAX_MB_DESCOMPRIMIDO)\n    libro = pd.ExcelFile(io.BytesIO(contenido), engine=\"openpyxl\")\n    hojas = [str(hoja) for hoja in libro.sheet_names]\n    hoja = opciones.get(\"hoja\") or hojas[0]\n    if hoja not in hojas:\n        raise ErrorGUI(\"e.hoja\")\n    lectura.update(tipo=\"xlsx\", hoja=hoja, hojas=hojas)\n    return lambda **extra: pd.read_excel(libro, sheet_name=hoja, **extra)\n\n\ndef _abrir(leer: Callable[..., pd.DataFrame], lectura: Dict[str, Any]) -> Dict[str, Any]:\n    \"\"\"Lee la tabla dos veces: con números, y como texto para las etiquetas.\"\"\"\n    avisos: List[Dict[str, Any]] = []\n    original = leer(header=None, nrows=1, dtype=str, keep_default_na=False)\n    if original.shape[1] > MAX_COLUMNAS:\n        raise ErrorGUI(\"e.muchas_columnas\", n=original.shape[1], maximo=MAX_COLUMNAS)\n    encabezado = [] if original.empty else [str(n).strip() for n in original.iloc[0]]\n    with warnings.catch_warnings(record=True) as capturados:\n        warnings.simplefilter(\"always\")\n        tabla = leer(nrows=MAX_FILAS + 1)\n        etiquetas = leer(nrows=MAX_FILAS + 1, dtype=str, keep_default_na=False)\n    if len(tabla) > MAX_FILAS:\n        raise ErrorGUI(\"e.muchas_filas\", maximo=MAX_FILAS)\n    if tabla.empty:\n        raise ErrorGUI(\"e.hoja_sin_filas\", hoja=lectura[\"hoja\"]) if (\n            lectura[\"tipo\"] == \"xlsx\") else ErrorGUI(\"e.sin_filas\")\n    if any(issubclass(item.category, pd.errors.ParserWarning) for item in capturados):\n        avisos.append(_aviso(\"aviso\", \"a.filas_largas\"))\n\n    nombres = [str(columna) for columna in tabla.columns]\n    repetidas = [n for n, veces in Counter(encabezado).items() if n and veces > 1]\n    if repetidas:\n        if len(encabezado) != len(nombres):\n            raise ErrorGUI(\"e.repetidas\", nombres=repetidas)\n        # Ninguna conserva el nombre: quien usa la página debe elegir la correcta\n        nombres = [f\"{n} #{i}\" if n in repetidas else actual for i, (n, actual)\n                   in enumerate(zip(encabezado, nombres), start=1)]\n        _estado[\"repetidas\"] = {unico: n for unico, n in zip(nombres, encabezado)\n                                if n in repetidas}\n        lectura[\"nombres\"] = nombres\n        avisos.append(_aviso(\"aviso\", \"a.repetidas\", nombres=repetidas))\n    elif nombres != list(tabla.columns):\n        lectura[\"nombres\"] = nombres  # encabezados de Excel que son números\n    iguales = [n for n, veces in Counter(n.strip() for n in nombres).items() if veces > 1]\n    if iguales:\n        raise ErrorGUI(\"e.repetidas\", nombres=iguales)\n    tabla.columns = etiquetas.columns = nombres\n    vacias = int(tabla.isna().all(axis=1).sum())\n    if vacias:\n        lectura[\"vacias\"] = True\n        tabla = tabla.dropna(how=\"all\")\n        avisos.append(_aviso(\"info\", \"a.filas_vacias\", n=vacias))\n    if tabla.empty:\n        raise ErrorGUI(\"e.solo_vacias\")\n    etiquetas = etiquetas.loc[tabla.index]\n    if tabla.shape[1] == 1 and lectura[\"tipo\"] == \"csv\":\n        avisos.append(_aviso(\"aviso\", \"a.una_columna\"))\n\n    _estado.update(tabla=tabla, textos=etiquetas, lectura=lectura)\n    vista = etiquetas.iloc[:FILAS_VISTA, :COLUMNAS_VISTA]\n    return {\"filas\": len(tabla), \"lectura\": lectura, \"avisos\": avisos,\n            \"componentes_numericos\": geochem.getnames_all(),\n            \"columnas\": [_describir(tabla[columna], etiquetas[columna], lectura[\"decimal\"])\n                         for columna in nombres],\n            \"vista\": vista.to_numpy().tolist(),\n            # Para cada par de casillas (espacios, nombres), sin volver a preguntar\n            \"reconocimiento\": {\n                f\"{int(espacios)}{int(variantes)}\": {\n                    contexto: reconocer(nombres, contexto, espacios, variantes)\n                    for contexto in CONTEXTOS}\n                for espacios in (False, True) for variantes in (False, True)}}\n\n\ndef _describir(columna: pd.Series, etiquetas: pd.Series, decimal: str) -> Dict[str, Any]:\n    \"\"\"Resume una columna: tipo, faltantes, rango y textos que no son números.\"\"\"\n    numerica = (pd.api.types.is_numeric_dtype(columna.dtype)\n                and not pd.api.types.is_bool_dtype(columna.dtype))\n    celdas = columna.dropna().astype(str).str.strip()\n    if decimal == \",\" and not numerica:\n        celdas = celdas.str.replace(\",\", \".\", regex=False)\n    numeros = pd.to_numeric(celdas, errors=\"coerce\")\n    limites = pd.to_numeric(celdas[celdas.str.startswith(\"\u003c\")].str[1:], errors=\"coerce\")\n    bajo_limite = int(limites.notna().sum())\n    validos = numeros[np.isfinite(numeros)]\n    return {\n        \"nombre\": str(columna.name), \"numerica\": bool(numerica),\n        \"repetida\": columna.name in _estado[\"repetidas\"],\n        \"parcial\": bool(not numerica and len(validos) + bajo_limite > len(celdas) / 2),\n        \"faltantes\": int(columna.isna().sum()), \"bajo_limite\": bajo_limite,\n        \"con_coma\": sum(bool(_NUMERO_COMA.fullmatch(str(valor))) for valor\n                        in columna.dropna()) if decimal == \".\" else 0,\n        \"distintos\": int(etiquetas.where(etiquetas.str.strip() != \"\").fillna(\"Others\").nunique()),\n        \"min\": float(validos.min()) if len(validos) else None,\n        \"max\": float(validos.max()) if len(validos) else None,\n    }\n\n\n# --- Reconocimiento de nombres ----------------------------------------------\n\n_UNIDADES = (\n    (r\"wt\\.?\\s*%|%\\s*(?:peso|wt)?|wt\\.?|pct\", \"wt%\"), (r\"ppm|[uµμ]g/g|mg/kg|g/t\", \"ppm\"),\n    (r\"ppb|ng/g|[uµμ]g/kg\", \"ppb\"), (r\"mg/l\", \"mg/L\"), (r\"[uµμ]g/l\", \"µg/L\"),\n    (r\"meq/l\", \"meq/L\"), (r\"mmol/l\", \"mmol/L\"),\n)\n_FE_TOTAL = {\"feo*\", \"feototal\", \"feotot\", \"tfeo\", \"σfeo\", \"feo(t)\", \"feo(total)\"}\n_FE2O3_TOTAL = {\"fe2o3t\", \"fe2o3*\", \"fe2o3total\", \"fe2o3tot\", \"tfe2o3\", \"σfe2o3\",\n                \"fe2o3(t)\", \"fe2o3(total)\"}\n# Con otras mayúsculas pueden ser otra cosa: CO, HF, ND (no determinado), Ga (edad)...\n_AMBIGUOS = {\"co\", \"hf\", \"nd\", \"ga\", \"sm\", \"no\", \"in\", \"as\"}\n\n\ndef _separar_unidad(nombre: str) -> Tuple[str, Optional[str]]:\n    \"\"\"Separa 'SiO2 (wt%)' en el nombre y su unidad, si se reconoce.\"\"\"\n    normal = unicodedata.normalize(\"NFKC\", nombre).strip()\n    for patron, unidad in _UNIDADES:\n        hallado = re.fullmatch(rf\"(.+?)[\\s_\\-]*[(\\[]\\s*(?:{patron})\\s*[)\\]]\", normal, re.I)\n        hallado = hallado or re.fullmatch(rf\"(.+?)[\\s_\\-,]+(?:{patron})\", normal, re.I)\n        if hallado:\n            return hallado.group(1).strip(), unidad\n    return normal, None\n\n\ndef _validos(contexto: str) -> List[str]:\n    \"\"\"Componentes de un contexto: todos en 'rocas' (también los gráficos generales).\"\"\"\n    clases = _catalogo[\"componentes\"]\n    listas = (clases.values() if contexto == \"rocas\" else [clases[\"iones\"], clases[\"otros\"]])\n    return list(dict.fromkeys(nombre for lista in listas for nombre in lista))\n\n\ndef _esperada(componente: str, contexto: str) -> str:\n    \"\"\"Unidad en que geochem toma un componente.\"\"\"\n    clases = _catalogo[\"componentes\"]\n    if componente == \"pH\":\n        return \"pH\"\n    if contexto == \"rocas\" and componente in clases[\"oxidos\"]:\n        return \"wt%\"\n    if contexto == \"rocas\" and componente in clases[\"elementos\"]:\n        return \"ppm\"\n    if contexto == \"ug/L\":\n        return \"ug/L\" if componente in (\"Li\", \"B\") else \"mg/L\"\n    return \"meq/L\" if contexto == \"meq/L\" else \"mg/L\"\n\n\n@lru_cache(maxsize=4096)\ndef interpretar(nombre: str, contexto: str) -> Optional[Dict[str, Any]]:\n    \"\"\"Busca el componente de una columna cuyo nombre no es exacto.\n\n    Returns:\n        None si no se reconoce. Si no, 'componente', 'unidad' (la que dice el nombre),\n        'esperada' y 'motivo': vacío si es una variante inequívoca con la unidad esperada,\n        o la razón por la que hay que corregir el archivo. La página nunca convierte.\n    \"\"\"\n    por_minuscula: Dict[str, str] = {}\n    for valido in _validos(contexto):\n        por_minuscula.setdefault(valido.lower(), valido)\n    base, unidad = _separar_unidad(nombre)\n    compacto = re.sub(r\"[\\s_]+\", \"\", base)\n    minusculas = compacto.lower()\n    componente, motivo = por_minuscula.get(minusculas), \"\"\n    if componente is None and contexto == \"rocas\":\n        if minusculas in _FE_TOTAL:\n            componente, motivo = \"FeOT\", \"sinonimo\"\n        elif minusculas in _FE2O3_TOTAL:\n            componente, motivo = \"FeOT\", \"fe2o3t\"\n    if componente is None:\n        # Carga de los iones: 'ca2+', 'hco3-', 'so42-'\n        for patron in (r\"[+\\-]$\", r\"(?:\\d[+\\-]|[+\\-]\\d)$\"):\n            sin_carga = por_minuscula.get(re.sub(patron, \"\", minusculas))\n            if componente is None and sin_carga in _catalogo[\"componentes\"][\"iones\"]:\n                componente, motivo = sin_carga, \"sinonimo\"\n    # Una letra minúscula ('x', 'y', 'k') puede ser cualquier cosa\n    if componente is None or (len(compacto) == 1 and compacto.islower()):\n        return None\n    if not motivo and compacto != componente and minusculas in _AMBIGUOS:\n        motivo = \"ambigua\"\n    if contexto != \"rocas\" and unidad in (\"µg/L\", \"ppb\"):\n        unidad = \"ug/L\"  # como lo escribe geochem\n    esperada = _esperada(componente, contexto)\n    if motivo != \"fe2o3t\" and unidad not in (None, esperada):\n        motivo = \"ppm_agua\" if unidad == \"ppm\" and esperada == \"mg/L\" else \"unidad\"\n    return {\"componente\": componente, \"unidad\": unidad, \"esperada\": esperada,\n            \"motivo\": motivo}\n\n\ndef reconocer(columnas: List[str], contexto: str, espacios: bool,\n              variantes: bool) -> Dict[str, Any]:\n    \"\"\"Reparte las columnas según cuánto se sabe de ellas.\n\n    Args:\n        columnas: Nombres únicos; los de un encabezado repetido llevan su número.\n        contexto: Uno de CONTEXTOS.\n        espacios: Si se quitan los espacios de los extremos.\n        variantes: Si se aceptan las variantes inequívocas del nombre.\n\n    Returns:\n        'exactas' y 'renombradas' ({componente: columna}), las únicas que se usan;\n        'pendientes', que se deben corregir en el archivo, con su 'motivo'; 'relegadas',\n        que se parecen a un componente que ya tiene su columna exacta, y 'desconocidas'.\n    \"\"\"\n    validos = _validos(contexto)\n    visibles = {c: c.strip() if espacios else c for c in columnas}\n    exactas: Dict[str, str] = {}\n    candidatas = []\n    for columna, visible in visibles.items():\n        repetida = _estado[\"repetidas\"].get(columna)\n        if repetida is None and visible in validos:\n            exactas[visible] = columna\n            continue\n        nombre = repetida or visible\n        if nombre != nombre.strip():\n            continue\n        hallado = interpretar(nombre, contexto) if nombre not in validos else {\n            \"componente\": nombre, \"unidad\": None, \"esperada\": _esperada(nombre, contexto),\n            \"motivo\": \"\"}\n        if hallado:\n            candidatas.append({**hallado, \"columna\": columna})\n    veces = Counter(item[\"componente\"] for item in candidatas)\n    if \"Y\" in exactas and \"X\" in visibles.values():\n        # Con una columna X, Y puede ser una coordenada y no itrio (como en preproc)\n        columna = exactas.pop(\"Y\")\n        if not veces[\"Y\"]:\n            candidatas.append({\"componente\": \"Y\", \"unidad\": None, \"motivo\": \"coordenada\",\n                               \"esperada\": _esperada(\"Y\", contexto), \"columna\": columna})\n    renombradas, pendientes, relegadas = {}, [], []\n    for item in candidatas:\n        componente = item[\"componente\"]\n        if componente in exactas:\n            relegadas.append(item)\n        elif veces[componente] > 1:\n            pendientes.append({**item, \"motivo\": \"varias\"})\n        elif item[\"motivo\"] or not variantes:\n            pendientes.append({**item, \"motivo\": item[\"motivo\"] or \"variante\"})\n        else:\n            renombradas[componente] = item[\"columna\"]\n    usadas = {*exactas.values(), *renombradas.values(),\n              *(item[\"columna\"] for item in [*pendientes, *relegadas])}\n    return {\"exactas\": exactas, \"renombradas\": renombradas, \"pendientes\": pendientes,\n            \"relegadas\": relegadas,\n            \"desconocidas\": [columna for columna in columnas if columna not in usadas]}\n\n\ndef _contexto(diagrama: Dict[str, Any], elegidas: Dict[str, Any]) -> str:\n    \"\"\"Contexto de unidades de un diagrama con sus opciones, igual que en app.js.\"\"\"\n    if diagrama[\"tabla\"] != \"aguas\":\n        return \"rocas\"\n    for opcion in (\"units\", \"trace_units\"):\n        if opcion in diagrama[\"opciones\"] and elegidas.get(opcion) in CONTEXTOS[1:]:\n            return elegidas[opcion]\n    return \"mg/L\"\n\n\n# --- Plan de un gráfico -----------------------------------------------------\n\ndef _nombre(clave: str) -> Dict[str, str]:\n    \"\"\"Referencia a un texto del diccionario, dentro de los datos de un aviso.\"\"\"\n    return {\"clave\": clave}\n\n\ndef _valor_opcion(opcion: str, valor: Any) -> Any:\n    \"\"\"Comprueba el valor de una opción contra el catálogo y le da su tipo.\"\"\"\n    definicion, etiqueta = _catalogo[\"opciones\"][opcion], _nombre(f\"op.{opcion}\")\n    tipo = definicion[\"tipo\"]\n    if tipo == \"booleano\":\n        if not isinstance(valor, bool):\n            raise ErrorGUI(\"e.valor\", opcion=etiqueta)\n        return valor\n    if tipo in (\"texto\", \"columna_libre\"):\n        return None if valor is None else str(valor)\n    permitidos = [item[\"valor\"] for item in definicion.get(\"opciones\", [])]\n    if tipo == \"opcion\":\n        if valor not in permitidos:\n            raise ErrorGUI(\"e.valor\", opcion=etiqueta)\n        return valor\n    if tipo == \"varias\":\n        if any(item not in permitidos for item in valor):\n            raise ErrorGUI(\"e.valor\", opcion=etiqueta)\n        return list(valor) or None\n    if valor is None and \"vacio\" in definicion:\n        return None\n    numeros = valor if tipo == \"numeros\" else [valor]\n    if tipo == \"numeros\" and not numeros and \"vacio\" in definicion:\n        return None\n    try:\n        numeros = [float(numero) for numero in numeros]\n    except (TypeError, ValueError):\n        raise ErrorGUI(\"e.numero\", opcion=etiqueta) from None\n    minimo, maximo = definicion[\"min\"], definicion[\"max\"]\n    if not all(np.isfinite(n) and minimo \u003c= n \u003c= maximo for n in numeros):\n        raise ErrorGUI(\"e.rango\", opcion=etiqueta, minimo=f\"{minimo:g}\", maximo=f\"{maximo:g}\")\n    if \"cantidad\" in definicion and len(numeros) != definicion[\"cantidad\"]:\n        raise ErrorGUI(\"e.cantidad\", opcion=etiqueta, n=definicion[\"cantidad\"])\n    numeros = [int(n) if n == int(n) else n for n in numeros]\n    if definicion.get(\"entero\") and not all(isinstance(n, int) for n in numeros):\n        raise ErrorGUI(\"e.entero\", opcion=etiqueta)\n    return numeros if tipo == \"numeros\" else numeros[0]\n\n\ndef _valor_hierro(valor: Any) -> Any:\n    \"\"\"La elección explícita de ambos óxidos medidos equivale a iron=None.\"\"\"\n    if valor in (None, \"\"):\n        raise ErrorGUI(\"e.hierro\")\n    if isinstance(valor, dict):\n        try:\n            razon = float(valor.get(\"razon\"))\n        except (TypeError, ValueError):\n            razon = np.nan\n        if not 0 \u003c= razon \u003c= 10:\n            raise ErrorGUI(\"e.razon\")\n        return razon\n    if valor == \"razon\" or not any(o[\"valor\"] == valor for o in _catalogo[\"opciones\"][\"iron\"][\"opciones\"]):\n        raise ErrorGUI(\"e.valor\", opcion=_nombre(\"op.iron\"))\n    return None if valor == \"medido\" else valor\n\n\ndef planificar(pedido: Dict[str, Any]) -> Dict[str, Any]:\n    \"\"\"Convierte el pedido de la interfaz en un plan comprobado contra el catálogo.\n\n    Args:\n        pedido: 'diagrama'; 'args' y 'opciones' con los valores elegidos; 'pasos' con las\n            casillas del preprocesamiento (True si no están), y 'grupo' con una columna\n            o None.\n    \"\"\"\n    tabla, lectura = _estado[\"tabla\"], _estado[\"lectura\"]\n    if tabla is None:\n        raise ErrorGUI(\"e.sin_tabla\")\n    diagrama = _diagrama(pedido[\"diagrama\"])\n    general = diagrama[\"tabla\"] == \"general\"\n    ambito = \"aguas\" if diagrama[\"tabla\"] == \"aguas\" else \"rocas\"\n    pasos = {paso: bool((pedido.get(\"pasos\") or {}).get(paso, True)) for paso in PASOS}\n\n    def visible(columna: str) -> str:\n        \"\"\"Nombre de la columna después de quitar los espacios, si corresponde.\"\"\"\n        return columna.strip() if pasos[\"espacios\"] else columna\n\n    elegidas = pedido.get(\"opciones\") or {}\n    reconocidas = reconocer(list(tabla.columns), _contexto(diagrama, elegidas),\n                            pasos[\"espacios\"], pasos[\"nombres\"])\n    asignacion = {comp: visible(columna) for comp, columna in\n                  {**reconocidas[\"exactas\"], **reconocidas[\"renombradas\"]}.items()}\n    inversa = {columna: comp for comp, columna in asignacion.items()}\n\n    requeridas, opcionales, referencias = _columnas(diagrama, pedido.get(\"args\") or {}, elegidas)\n    formatos: Dict[str, Any] = {}\n    procesos: Dict[str, Any] = {}\n    tamano = None\n    desconocidas = sorted(set(elegidas) - set(diagrama[\"opciones\"]))\n    if desconocidas:\n        raise ErrorGUI(\"e.opciones\", nombres=desconocidas)\n    for nombre, defecto in diagrama[\"opciones\"].items():\n        definicion = _catalogo[\"opciones\"][nombre]\n        if definicion[\"tipo\"] == \"hierro\":\n            valor = _valor_hierro(elegidas.get(nombre))\n        else:\n            valor = elegidas.get(nombre, defecto)\n            if valor != defecto:\n                valor = _valor_opcion(nombre, valor)\n        if definicion[\"destino\"] == \"figura\":\n            tamano = valor\n        elif valor != defecto:\n            destino = formatos if definicion[\"destino\"] == \"fmt\" else procesos\n            destino[definicion[\"clave\"]] = valor\n    if formatos.get(\"label\"):\n        formatos[\"label\"] = visible(formatos[\"label\"])\n\n    # Columnas que pide cada argumento. Las generales son columnas del archivo\n    fuentes: Dict[str, str] = {}\n    hierro = {\"una_de\": list(HIERRO)}\n\n    def nombre_final(referencia: str, eje_x: bool = False) -> str:\n        if referencia == \"calc:FeOT\":\n            requeridas.append(hierro)\n            return \"FeOT\"\n        if referencia == \"calc:Mg#\" and eje_x and \"Mg#\" not in map(visible, tabla.columns):\n            requeridas.extend([\"MgO\", hierro])  # lo calcula harker\n            return \"Mg#\"\n        if not referencia or not referencia.startswith(\"col:\"):\n            raise ErrorGUI(\"e.eje_sin_columna\")\n        if referencia[4:] not in tabla.columns:\n            raise ErrorGUI(\"e.sin_columna\", columna=referencia[4:])\n        columna = visible(referencia[4:])\n        final = inversa.get(columna, columna)\n        if fuentes.setdefault(final, columna) != columna:\n            raise ErrorGUI(\"e.dos_columnas\", nombre=final)\n        return final\n\n    argumentos: Dict[str, Any] = {}\n    dados = pedido.get(\"args\") or {}\n    for arg in diagrama[\"argumentos\"]:\n        nombre, tipo, valor = arg[\"nombre\"], arg[\"tipo\"], dados.get(arg[\"nombre\"])\n        if tipo == \"opcion\":\n            valor = arg[\"defecto\"] if valor is None else valor\n            opcion = next((o for o in arg[\"opciones\"] if o[\"valor\"] == valor), None)\n            if opcion is None:\n                raise ErrorGUI(\"e.valor\", opcion=_nombre(\n                    f\"arg.{diagrama['id']}.{nombre}.etiqueta\"))\n            argumentos[nombre] = valor\n        elif tipo == \"elementos\":\n            argumentos[nombre] = _elementos(valor, asignacion, opcionales)\n            opcionales += argumentos[nombre]\n        elif tipo == \"columna\":\n            argumentos[nombre] = nombre_final(valor, eje_x=diagrama[\"id\"] == \"harker\")\n        elif tipo == \"columnas\":\n            if not valor:\n                raise ErrorGUI(\"e.sin_ejes\")\n            argumentos[nombre] = [nombre_final(item) for item in valor]\n        elif tipo == \"vertices\":\n            if not isinstance(valor, list) or len(valor) != 3:\n                raise ErrorGUI(\"e.vertices\")\n            argumentos[nombre] = [nombre_final(item) for item in valor]\n    ejes = [v for valor in argumentos.values()\n            for v in (valor if isinstance(valor, list) else [valor])] if general else []\n    if len(set(ejes)) != len(ejes):\n        raise ErrorGUI(\"e.eje_repetido\")\n\n    candidatos = {comp for item in [*requeridas, *opcionales, *fuentes]\n                  for comp in (item[\"una_de\"] if isinstance(item, dict) else [item])}\n    opcionales += _comprobar_requeridas(requeridas, asignacion, pasos[\"feot\"])\n    usa_feot = \"FeOT\" in candidatos and ambito == \"rocas\"\n    if usa_feot and pasos[\"feot\"]:\n        # También si se grafica una columna FeOT: el paso completa sus vacíos y ceros\n        opcionales += [\"FeO\", \"Fe2O3\"]\n        candidatos |= {\"FeO\", \"Fe2O3\"}\n    for comp in opcionales:\n        if comp in asignacion:\n            fuentes.setdefault(comp, asignacion[comp])\n\n    grupo = pedido.get(\"grupo\") or None\n    if grupo is not None and grupo not in tabla.columns:\n        raise ErrorGUI(\"e.sin_columna\", columna=grupo)\n    grupo = visible(grupo) if grupo else None\n    etiquetas = list(dict.fromkeys(c for c in (grupo, formatos.get(\"label\")) if c))\n    for columna in etiquetas:\n        if columna not in map(visible, tabla.columns):\n            raise ErrorGUI(\"e.sin_columna\", columna=columna)\n        if columna in fuentes or columna in candidatos:\n            raise ErrorGUI(\"e.grupo_es_dato\", columna=columna)\n    if grupo is not None:\n        distintos = _etiquetas(grupo, pasos[\"espacios\"]).fillna(\"Others\").nunique()\n        if distintos > MAX_GRUPOS:\n            raise ErrorGUI(\"e.grupos\", columna=grupo, n=distintos, maximo=MAX_GRUPOS)\n        formatos[\"groupby\"] = grupo\n\n    originales = {visible(columna): columna for columna in tabla.columns}\n    textuales = [final for final, columna in fuentes.items()\n                 if not pd.api.types.is_numeric_dtype(tabla[originales[columna]].dtype)]\n    if ambito == \"rocas\" and textuales and not pasos[\"numeros\"]:\n        raise ErrorGUI(\"e.con_texto\", nombres=[fuentes[final] for final in textuales],\n                       paso=_nombre(\"p.numeros\"))\n    return {\"diagrama\": diagrama[\"id\"], \"ambito\": ambito, \"pasos\": pasos, \"fuentes\": fuentes,\n            \"comas\": textuales if lectura[\"decimal\"] == \",\" else [],\n            \"numeros\": ambito == \"rocas\" and pasos[\"numeros\"],\n            \"feot\": usa_feot and pasos[\"feot\"], \"referencias\": referencias,\n            \"args\": argumentos, \"fmt\": {**formatos, \"show\": False}, \"opt\": procesos,\n            \"tamano\": tamano, \"etiquetas\": etiquetas,\n            \"sin_usar\": [item[\"columna\"] for item in reconocidas[\"pendientes\"]\n                         if item[\"componente\"] in candidatos],\n            \"relegadas\": [f\"{item['columna']} ({item['componente']})\" for item\n                          in reconocidas[\"relegadas\"] if item[\"componente\"] in candidatos],\n            \"usa_ti\": \"Ti\" in candidatos and \"TiO2\" in fuentes and diagrama[\"id\"] != \"spider\",\n            \"grupo\": grupo, \"ejes\": ejes}\n\n\ndef _elementos(valor: Any, asignacion: Dict[str, Any], opcionales: List[str]) -> List[str]:\n    \"\"\"Valida los elementos y los óxidos que permite la variante del catálogo.\"\"\"\n    validos = _catalogo[\"listas_elementos\"][\"normalizables\"]\n    pedidos = list(dict.fromkeys(valor or []))\n    extranos = [str(item) for item in pedidos if item not in validos]\n    if extranos:\n        raise ErrorGUI(\"e.elementos_ajenos\", nombres=extranos)\n    if not pedidos:\n        raise ErrorGUI(\"e.sin_elementos\")\n    if not any(e in asignacion for e in pedidos + opcionales):\n        raise ErrorGUI(\"e.elementos_sin_columna\")\n    return pedidos\n\n\ndef _comprobar_requeridas(requeridas: List[Any], asignacion: Dict[str, Any],\n                          calcula_feot: bool) -> List[str]:\n    \"\"\"Devuelve las columnas presentes. Falla si un requisito no tiene ninguna.\"\"\"\n    faltan, presentes = [], []\n    for item in requeridas:\n        opciones = item[\"una_de\"] if isinstance(item, dict) else [item]\n        halladas = [comp for comp in opciones if comp in asignacion]\n        if halladas and \"FeOT\" in opciones and \"FeOT\" not in halladas and not calcula_feot:\n            raise ErrorGUI(\"e.feot_apagado\", paso=_nombre(\"p.feot\"))\n        if not halladas and \" / \".join(opciones) not in faltan:\n            faltan.append(\" / \".join(opciones))\n        presentes += halladas\n    if faltan:\n        raise ErrorGUI(\"e.faltan\", nombres=faltan)\n    return presentes\n\n\n# --- Preparar los datos -----------------------------------------------------\n\ndef _ejes_3d(plan: Dict[str, Any]) -> bool:\n    return plan[\"args\"].get(\"kind\") == \"3D\"\n\n\ndef _etiquetas(columna: str, espacios: bool) -> pd.Series:\n    \"\"\"Textos de una columna como están en el archivo ('001', 'NA'); vacío es faltante.\"\"\"\n    etiquetas = _estado[\"textos\"]\n    original = next(c for c in etiquetas.columns\n                    if (c.strip() if espacios else c) == columna)\n    return etiquetas[original].where(etiquetas[original].str.strip() != \"\")\n\n\ndef datos_sin_preparar(plan: Dict[str, Any]) -> pd.DataFrame:\n    \"\"\"Elige las columnas y corrige la coma decimal, sin convertir ningún valor.\"\"\"\n    tabla = _estado[\"tabla\"].copy(deep=False)\n    if plan[\"pasos\"][\"espacios\"]:\n        preproc_strip_whitespace(tabla)\n    datos = pd.DataFrame({final: tabla[columna]\n                          for final, columna in plan[\"fuentes\"].items()})\n    for columna in plan[\"comas\"]:\n        datos[columna] = datos[columna].replace(\",\", \".\", regex=True)\n    return datos\n\n\ndef _completo(plan: Dict[str, Any]) -> bool:\n    \"\"\"Los tres pasos juntos son geochem.preproc, que además revisa el hierro ilegible.\"\"\"\n    return plan[\"pasos\"][\"espacios\"] and plan[\"numeros\"] and plan[\"feot\"]\n\n\ndef preparar_datos(plan: Dict[str, Any]) -> pd.DataFrame:\n    \"\"\"Aplica el plan a la tabla. codigo_equivalente escribe los mismos pasos.\"\"\"\n    datos = datos_sin_preparar(plan)\n    if _completo(plan):\n        gc.preproc(datos)\n    else:\n        if plan[\"numeros\"]:\n            preproc_make_numeric_columns(datos)\n        if plan[\"feot\"]:\n            preproc_calculate_feot(datos)\n    for columna in plan[\"etiquetas\"]:\n        datos[columna] = _etiquetas(columna, plan[\"pasos\"][\"espacios\"])\n    return datos\n\n\ndef avisos_de_valores(plan: Dict[str, Any], datos: pd.DataFrame) -> List[Dict[str, Any]]:\n    \"\"\"Informa lo que no es el dato del archivo: nombres, censura, FeOT y Ti.\n\n    geochem hace las sustituciones de valores sin informarlas. Se cuentan con los números\n    que leyó la biblioteca, no con otra interpretación de los textos.\n    \"\"\"\n    avisos, total = [], len(datos)\n    cambios = [f\"{columna} → {final}\" for final, columna in plan[\"fuentes\"].items()\n               if final != columna]\n    if cambios:\n        avisos.append(_aviso(\"info\", \"a.renombradas\", nombres=cambios))\n    if plan[\"sin_usar\"]:\n        avisos.append(_aviso(\"aviso\", \"a.sin_usar\", nombres=plan[\"sin_usar\"]))\n    if plan[\"relegadas\"]:\n        avisos.append(_aviso(\"info\", \"a.relegadas\", nombres=plan[\"relegadas\"]))\n    pasos = PASOS if plan[\"ambito\"] == \"rocas\" else PASOS[:2]\n    apagados = [_nombre(f\"p.{paso}\") for paso in pasos if not plan[\"pasos\"][paso]]\n    if apagados:\n        avisos.append(_aviso(\"info\", \"a.pasos_apagados\", pasos=apagados))\n    if plan[\"ambito\"] == \"aguas\":\n        return avisos\n    crudos = datos_sin_preparar(plan)\n    leidos = crudos.copy()\n    if plan[\"numeros\"]:\n        preproc_make_numeric_columns(leidos)\n    limites = {comp: int((crudos[comp].astype(str).str.strip().str.startswith(\"\u003c\")\n                          & leidos[comp].notna()).sum()) for comp in crudos}\n    if plan[\"numeros\"] and any(limites.values()):\n        avisos.append(_aviso(\"aviso\", \"a.censura\", cuenta=[\n            f\"{comp} ({n})\" for comp, n in limites.items() if n]))\n\n    def positivos(comp: str) -> pd.Series:\n        if comp not in leidos:\n            return pd.Series(False, index=datos.index)\n        valores = pd.to_numeric(leidos[comp], errors=\"coerce\")\n        return np.isfinite(valores) & (valores > 0)\n\n    if plan[\"feot\"]:\n        nuevos = np.isfinite(datos[\"FeOT\"]) & (datos[\"FeOT\"] > 0) & ~positivos(\"FeOT\")\n        if nuevos.any():\n            propio = \"FeOT\" in crudos\n            avisos.append(_aviso(\"aviso\" if propio else \"info\", \"a.feot_parcial\" if propio\n                                 else \"a.feot\", n=int(nuevos.sum()), total=total))\n    if plan[\"usa_ti\"]:\n        titanio = positivos(\"TiO2\") & ~positivos(\"Ti\")\n        if titanio.any():\n            avisos.append(_aviso(\"aviso\" if \"Ti\" in datos else \"info\", \"a.ti_parcial\"\n                                 if \"Ti\" in datos else \"a.ti\", n=int(titanio.sum()),\n                                 total=total))\n    return avisos\n\n\n# --- Graficar ---------------------------------------------------------------\n\ndef graficar(pedido: Dict[str, Any]) -> Dict[str, Any]:\n    \"\"\"Dibuja un diagrama y devuelve la vista previa, los avisos y el código.\"\"\"\n    _estado.update(fig=None, figura=_estado[\"figura\"] + 1)\n    plt.close(\"all\")\n    plan = planificar(pedido)\n    with gc.collect_messages() as registros, warnings.catch_warnings(record=True) as capturados:\n        try:\n            return _dibujar(plan, registros, capturados)\n        except Exception as error:\n            # geochem conserva los diagnósticos emitidos antes de una excepción.\n            error.avisos = traducir_informe(registros) + [\n                _aviso(\"aviso\", \"a.sin_traducir\", str(w.message)) for w in capturados]\n            raise\n\n\ndef _dibujar(plan: Dict[str, Any], registros: list, capturados: list) -> Dict[str, Any]:\n    _estado[\"nombre\"] = nombre_archivo(plan)\n    diagrama = _diagrama(plan[\"diagrama\"])\n    with redirect_stdout(io.StringIO()):\n        warnings.simplefilter(\"always\")\n        datos = preparar_datos(plan)\n        for eje in plan[\"ejes\"]:\n            if eje in datos and not pd.api.types.is_numeric_dtype(datos[eje].dtype):\n                ejemplo = next((str(v) for v in datos[eje].dropna()), \"\")\n                raise ErrorGUI(\"e.eje_con_texto\", columna=eje, ejemplo=ejemplo[:30])\n        ejes = {}\n        if plan[\"tamano\"]:\n            proyeccion = {\"projection\": \"3d\"} if _ejes_3d(plan) else None\n            ejes[\"ax\"] = plt.subplots(figsize=plan[\"tamano\"], subplot_kw=proyeccion)[1]\n        resultado = _funciones[plan[\"diagrama\"]](\n            datos, **plan[\"args\"], fmt=dict(plan[\"fmt\"]), opt=dict(plan[\"opt\"]), **ejes)\n        fig = resultado if diagrama[\"retorno\"] == \"Figure\" else resultado.figure\n        vista = _guardar(fig, \"svg\", \"path\").decode(\"utf-8\")\n    original = \"\\n\".join(r[\"text\"] for r in registros)\n    muestras = [r[\"data\"] for r in registros if r[\"code\"] == \"samples\"]\n    paneles = [len(m[\"plotted\"]) for m in muestras]\n    fuera = {pos for m in muestras for pos in m[\"outside_axes\"]}\n    conteo = {\"dibujadas\": max(paneles), \"fuera\": len(fuera)}\n    if len(paneles) > 1:\n        conteo[\"minimo\"] = min(paneles)\n    # El recuento auxiliar vuelve a leer la copia cruda; no duplicar sus diagnósticos.\n    with gc.collect_messages(), redirect_stdout(io.StringIO()):\n        avisos = avisos_de_valores(plan, datos)\n    avisos.extend(traducir_informe(registros))\n    if conteo[\"dibujadas\"] == 0:\n        avisos.insert(0, _aviso(\"aviso\", \"a.ninguna\"))\n    if conteo.get(\"fuera\"):\n        avisos.append(_aviso(\"aviso\", \"a.fuera\", n=conteo[\"fuera\"]))\n    for item in capturados:\n        mensaje = str(item.message)\n        if \"missing from\" in mensaje:\n            avisos.append(_aviso(\"aviso\", \"a.fuente\", mensaje))\n        else:\n            avisos.append(_aviso(\"aviso\", \"a.sin_traducir\", mensaje))\n        original += f\"\\n[{item.category.__name__}] {mensaje}\"\n    _estado[\"fig\"] = fig\n    return {\"svg\": vista, \"avisos\": avisos, \"original\": original.strip(),\n            \"muestras\": muestras, \"referencias\": plan[\"referencias\"],\n            \"filas\": len(datos), \"conteo\": conteo, \"nombre\": _estado[\"nombre\"],\n            \"figura\": _estado[\"figura\"],\n            \"codigo\": {idioma: codigo_equivalente(plan, idioma) for idioma in _textos}}\n\n\ndef _guardar(fig: Any, formato: str, letras: str = \"none\") -> bytes:\n    \"\"\"Exporta la figura completa. bbox_inches='tight' incluye las leyendas externas.\"\"\"\n    destino = io.BytesIO()\n    metadatos = {\"Title\": f\"geochem {geochem.__version__}: {_estado['nombre']}\"}\n    if formato == \"svg\":\n        metadatos[\"Date\"] = None\n    with plt.rc_context({\"svg.fonttype\": letras, \"svg.hashsalt\": \"geochem\"}):\n        fig.savefig(destino, format=formato, dpi=300 if formato == \"png\" else \"figure\",\n                    bbox_inches=\"tight\", metadata=metadatos)\n    return destino.getvalue()\n\n\ndef exportar(formato: str, letras: str = \"none\", figura: Optional[int] = None) -> bytes:\n    \"\"\"Devuelve la última figura en 'svg' o 'png' (300 dpi).\n\n    Args:\n        formato: 'svg' o 'png'.\n        letras: En SVG, 'none' deja texto editable; 'path' lo convierte en trazos.\n        figura: Número que devolvió graficar. Si ya se dibujó otra, no exporta.\n    \"\"\"\n    if _estado[\"fig\"] is None:\n        raise ErrorGUI(\"e.sin_figura\")\n    if figura is not None and figura != _estado[\"figura\"]:\n        raise ErrorGUI(\"e.otra_figura\")\n    if formato not in (\"svg\", \"png\") or letras not in (\"none\", \"path\"):\n        raise ErrorGUI(\"e.formato_no_valido\")\n    return _guardar(_estado[\"fig\"], formato, letras)\n\n\ndef nombre_archivo(plan: Dict[str, Any]) -> str:\n    \"\"\"Nombre descriptivo y seguro: tabla, diagrama y variante.\"\"\"\n    partes = [re.sub(r\"\\.\\w+$\", \"\", _estado[\"lectura\"][\"archivo\"]), plan[\"diagrama\"]]\n    for valor in plan[\"args\"].values():\n        partes.append(\"-\".join(valor[:4]) if isinstance(valor, list) else str(valor))\n    if \"scheme\" in plan[\"opt\"]:\n        partes.append(plan[\"opt\"][\"scheme\"])\n    nombre = unicodedata.normalize(\"NFKD\", \"_\".join(partes))\n    nombre = nombre.encode(\"ascii\", \"ignore\").decode()\n    return re.sub(r\"[^\\w\\-]+\", \"-\", nombre).strip(\"-_\")[:100] or \"geochem\"\n\n\n# --- Código equivalente -----------------------------------------------------\n\ndef _literal(valor: Any, sangria: int = 0) -> str:\n    escrito = pformat(valor, width=max(40, 84 - sangria), compact=True, sort_dicts=False)\n    return escrito.replace(\"\\n\", \"\\n\" + \" \" * sangria)\n\n\ndef codigo_equivalente(plan: Dict[str, Any], idioma: str) -> str:\n    \"\"\"Escribe el programa que repite el gráfico fuera de la página.\"\"\"\n    lectura = _estado[\"lectura\"]\n\n    def nota(clave: str, **datos: Any) -> str:\n        return \"# \" + texto(f\"c.{clave}\", datos, idioma)\n\n    paquete = \"geochem[excel]\" if lectura[\"tipo\"] == \"xlsx\" else \"geochem\"\n    completo = _completo(plan)\n    propias = [nombre for nombre, usa in (\n        (\"preproc_calculate_feot\", plan[\"feot\"] and not completo),\n        (\"preproc_make_numeric_columns\",\n         plan[\"numeros\"] and not completo),\n        (\"preproc_strip_whitespace\", plan[\"pasos\"][\"espacios\"])) if usa]\n    lineas = [f\"{nota('instalar')} pip install \\\"{paquete}=={geochem.__version__}\\\"\",\n              \"import matplotlib.pyplot as plt\", \"import pandas as pd\",\n              \"import geochem.plt as gc\"]\n    if propias:\n        lineas.append(\"from geochem.preproc import (\\n    \" + \",\\n    \".join(propias) + \",\\n)\")\n\n    lineas += [\"\", nota(\"leer\")]\n    archivo = _literal(lectura[\"archivo\"])\n    if lectura[\"tipo\"] == \"xlsx\":\n        leer = leer_texto = f\"pd.read_excel({archivo}, sheet_name={lectura['hoja']!r}\"\n    else:\n        leer = (f\"pd.read_csv({archivo}, sep={lectura['separador']!r}, \"\n                f\"decimal={lectura['decimal']!r},\\n                    \"\n                f\"encoding={lectura['codificacion']!r}, index_col=False\")\n        leer_texto = (f\"pd.read_csv({archivo}, sep={lectura['separador']!r}, \"\n                      f\"encoding={lectura['codificacion']!r}, index_col=False\")\n    lineas.append(f\"table = {leer})\")\n    if lectura[\"nombres\"]:\n        lineas += [nota(\"repetidas\"), f\"table.columns = {_literal(lectura['nombres'], 16)}\"]\n    if plan[\"pasos\"][\"espacios\"]:\n        lineas.append(f\"preproc_strip_whitespace(table)  {nota('espacios')}\")\n    if plan[\"etiquetas\"]:\n        lineas += [nota(\"etiquetas\"),\n                   f\"labels = {leer_texto},\\n                     dtype=str, \"\n                   \"keep_default_na=False)\", \"labels.columns = table.columns\"]\n    if lectura[\"vacias\"]:\n        lineas.append(f'table = table.dropna(how=\"all\")  {nota(\"vacias\")}')\n\n    lineas += [\"\", nota(\"columnas\")]\n    lineas += _codigo_columnas(plan, nota, completo)\n    lineas += [\"\", nota(\"graficar\")]\n    lineas += _codigo_llamada(plan)\n    nombre = nombre_archivo(plan)\n    lineas += [\"\", nota(\"guardar\"),\n               f'plt.rcParams[\"svg.fonttype\"] = \"none\"  {nota(\"editable\")}',\n               f'fig.savefig(\"{nombre}.svg\", bbox_inches=\"tight\")',\n               f'fig.savefig(\"{nombre}.png\", dpi=300, bbox_inches=\"tight\")',\n               \"plt.show()\", \"\"]\n    return \"\\n\".join(lineas)\n\n\ndef _codigo_columnas(plan: Dict[str, Any], nota: Callable[..., str], completo: bool) -> List[str]:\n    \"\"\"Líneas que eligen y preparan las columnas, igual que preparar_datos.\"\"\"\n    fuentes = plan[\"fuentes\"]\n    lineas = []\n    if all(final == columna for final, columna in fuentes.items()):\n        lineas += [f\"columns = {_literal(list(fuentes), 10)}\", \"data = table[columns].copy()\"]\n    else:\n        lineas.append(\"data = pd.DataFrame({\")\n        lineas += [f\"    {final!r}: table[{columna!r}],\" for final, columna\n                   in fuentes.items()]\n        lineas.append(\"})\")\n    if plan[\"comas\"]:\n        lineas += [nota(\"comas\"), f\"for column in {_literal(plan['comas'], 14)}:\",\n                   '    data[column] = data[column].replace(\",\", \".\", regex=True)']\n    if completo:\n        lineas.append(f\"gc.preproc(data)  {nota('preproc')}\")\n    else:\n        if plan[\"numeros\"]:\n            lineas.append(f\"preproc_make_numeric_columns(data)  {nota('numeros')}\")\n        if plan[\"feot\"]:\n            lineas.append(f\"preproc_calculate_feot(data)  {nota('feot')}\")\n    for columna in plan[\"etiquetas\"]:\n        lineas.append(f\"data[{columna!r}] = labels[{columna!r}].where(\"\n                      f\"labels[{columna!r}].str.strip() != \\\"\\\")\")\n    return lineas\n\n\ndef _codigo_llamada(plan: Dict[str, Any]) -> List[str]:\n    \"\"\"Líneas que llaman a la función del diagrama y dejan la figura en fig.\"\"\"\n    lineas, partes = [], [\"data\"]\n    for nombre, valor in plan[\"args\"].items():\n        partes.append(f\"{nombre}={_literal(valor, 6 + len(nombre))}\")\n    partes.append(f\"fmt={_literal(plan['fmt'], 9)}\")\n    if plan[\"opt\"]:\n        partes.append(f\"opt={_literal(plan['opt'], 9)}\")\n    if plan[\"tamano\"]:\n        proyeccion = ', subplot_kw={\"projection\": \"3d\"}' if _ejes_3d(plan) else \"\"\n        lineas.append(f\"fig, ax = plt.subplots(figsize={tuple(plan['tamano'])}{proyeccion})\")\n        partes.append(\"ax=ax\")\n    llamada = f\"gc.{plan['diagrama']}(\\n    \" + \",\\n    \".join(partes) + \",\\n)\"\n    if _diagrama(plan[\"diagrama\"])[\"retorno\"] == \"Figure\":\n        return [*lineas, f\"fig = {llamada}\"]\n    lineas.append(f\"ax = {llamada}\")\n    if not plan[\"tamano\"]:\n        lineas.append(\"fig = ax.figure\")\n    return lineas\n\n\n# --- Avisos y errores -------------------------------------------------------\n\ndef traducir_informe(registros: List[Dict[str, Any]]) -> List[Dict[str, Any]]:\n    \"\"\"Traduce por código. El original siempre queda disponible, incluso sin traducción.\"\"\"\n    avisos = []\n    for registro in registros:\n        codigo = registro[\"code\"]\n        if registro[\"level\"] == \"info\" and codigo in {\n                \"samples\", \"strip_whitespace\", \"columns_before\", \"columns_after\", \"make_numeric\",\n                \"processed_columns\", \"check_iron\", \"iron_present\", \"iron_absent\", \"iron_created\",\n                \"calculate_feot\", \"no_columns\"}:\n            continue  # trazas del procesamiento en el informe original\n        clave = f\"m.{codigo}\"\n        nivel = \"info\" if registro[\"level\"] == \"info\" else \"aviso\"\n        if clave not in _textos[\"es\"]:\n            avisos.append(_aviso(nivel, \"a.sin_traducir\", registro[\"text\"]))\n            continue\n        datos = registro[\"data\"]\n        campos = \" / \".join(repr(c) for c in datos.get(\"columns\", []))\n        accion = datos.get(\"action\")\n        valores = {k: v for k, v in datos.items() if k in (\"column\", \"columns\", \"count\", \"total\", \"tolerance\")}\n        if \"fraction\" in datos:\n            valores[\"porcentaje\"] = f\"{100 * datos['fraction']:g}\"\n        valores.update(campos=campos, accion=_nombre(f\"m.{accion}\") if accion in (\"excluded\", \"plotted\") else \"\")\n        if not set(re.findall(r\"\\{(\\w+)\\}\", _textos[\"es\"][clave])) \u003c= valores.keys():\n            clave = \"a.sin_traducir\"\n        avisos.append(_aviso(nivel, clave, registro[\"text\"], **valores))\n    return avisos\n\n\ndef explicar_error(error: BaseException) -> Dict[str, Any]:\n    \"\"\"Devuelve la clave del mensaje y, si el error no es de la página, el original.\"\"\"\n    if isinstance(error, ErrorGUI):\n        return {\"clave\": error.clave, \"datos\": error.datos, \"original\": \"\"}\n    original = f\"{type(error).__name__}: {error}\"\n    if isinstance(error, MemoryError):\n        return {\"clave\": \"e.memoria\", \"datos\": {}, \"original\": original}\n    for patron, clave in _mensajes[\"errores\"]:\n        hallado = patron.fullmatch(str(error))\n        if hallado:\n            return {\"clave\": clave, \"original\": original,\n                    \"datos\": {str(i): g for i, g in enumerate(hallado.groups(), start=1)}}\n    return {\"clave\": \"e.python\", \"datos\": {}, \"original\": original}\n\n\ndef atender(accion: str, datos_json: str, contenido: Any = None) -> Any:\n    \"\"\"Entrada única desde el navegador: devuelve JSON, o bytes al exportar.\"\"\"\n    try:\n        datos = json.loads(datos_json)\n        if accion == \"exportar\":\n            return exportar(datos[\"formato\"], datos.get(\"texto\", \"none\"), datos[\"figura\"])\n        if accion == \"abrir\":\n            resultado = abrir_tabla(contenido, datos[\"nombre\"], datos[\"opciones\"])\n        elif accion == \"graficar\":\n            resultado = graficar(datos)\n        else:\n            raise ErrorGUI(\"e.python\")\n        return json.dumps({\"ok\": True, \"resultado\": resultado}, ensure_ascii=False,\n                          allow_nan=False)\n    except Exception as error:  # noqa: BLE001 - cada error se muestra en la página\n        explicado = {**explicar_error(error), \"lectura\": getattr(error, \"lectura\", None),\n                     \"avisos\": getattr(error, \"avisos\", [])}\n        return json.dumps({\"ok\": False, \"error\": explicado},\n                          ensure_ascii=False, default=str)\n","mensajes":{"errores":[["FeOT cannot be calculated in (\\d+) samples.*","g.0"],["No sample can be drawn","g.1"],["There are (\\d+) samples to draw, and the limit is (\\d+)\\..*","g.2"],["Repeated columns: (.*?), without.*","g.3"],["fmt\\['groupby'\\] cannot be '(.*?)'.*","g.4"],["The (?:norm|projection) needs 'FeO' and 'Fe2O3'.*","g.5"],["None of the elements is in the data.*","g.6"],["Required columns not found.*?: (.*)","g.7"],["No columns to parse from file.*","g.8"],["Error tokenizing data\\..*line (\\d+).*","g.9"],[".*(?:File is not a zip file|not a zip).*","g.10"],["[\\s\\S]*(?:ParseException|ParseFatalException|Expected end of text|Unknown symbol)[\\s\\S]*","g.11"]],"codigos":["adjustments","alkalinity","approximate_closure","area_limits","area_inside","area_estimates","area_gaps","areas","basalt_range","below_limit","gap_too_large","bridged_gaps","charge_balance","closure_disabled","closure_unavailable","comma_text","coordinate_y","element_missing","empty_norm","excluded","feldspathoids","group_missing","impossible_values","insufficient_silica","invalid_composition","invalid_norm","invalid_projection","invalid_ratio","invalid_text","invalid_water","iron_text","low_granitic","low_quartz","mg_number","missing_iron","missing_oxides","missing_value","no_adjustments","no_data","no_estimate","no_feldspar","no_normalization","not_normalized","note_shown","only_olivine","only_plagioclase","optional_missing","outside_triangle","oxide_estimate","partial_closure","plotted","silica_column_missing","silica_missing","silica_range","single_oxide","spider_summary","trace_units","undefined_anor","zero_removed","zero_total","zero_value"]},"textos":{"en":{"d.TAS.nombre":"TAS: total alkalis–silica","d.winchester_floyd.nombre":"Winchester–Floyd: altered volcanic rocks","arg.winchester_floyd.kind.etiqueta":"Version","d.R1R2.nombre":"R1–R2 (De la Roche)","arg.R1R2.scheme.etiqueta":"Field names","d.K2O_SiO2.nombre":"K₂O–SiO₂: potassium series","arg.K2O_SiO2.scheme.etiqueta":"Boundaries","d.AFM.nombre":"AFM","d.miyashiro.nombre":"Miyashiro: FeOT/MgO–SiO₂","d.jensen.nombre":"Jensen: cations Al–(Fe+Ti)–Mg","d.shand.nombre":"Shand: alumina saturation","d.pearce_cann.nombre":"Pearce and Cann: Ti–Zr–Y, Ti–Zr–Sr, Ti–Zr","arg.pearce_cann.kind.etiqueta":"Version","d.wood.nombre":"Wood: Th–Hf–Ta","arg.wood.kind.etiqueta":"Version","d.meschede.nombre":"Meschede: Zr–Nb–Y","d.shervais.nombre":"Shervais: Ti–V","d.cabanis.nombre":"Cabanis and Lecolle: La–Y–Nb","d.mullen.nombre":"Mullen: MnO–TiO₂–P₂O₅","d.cr_y.nombre":"Pearce: Cr–Y","d.tkp.nombre":"TiO₂–K₂O–P₂O₅","d.taktip.nombre":"TAKTIP: continental basalts","d.pearce_granite.nombre":"Pearce: granites","arg.pearce_granite.kind.etiqueta":"Version","d.harris.nombre":"Harris: Hf–Rb–Ta","d.sr_y.nombre":"Sr/Y–Y","d.la_yb.nombre":"(La/Yb)N–YbN","d.barker.nombre":"Barker: An–Ab–Or","d.streckeisen_lemaitre.nombre":"Streckeisen and Le Maitre: Q′(F′)–ANOR","d.qz_ab_or.nombre":"Q–Ab–Or: granite system","d.yoder_tilley.nombre":"Yoder and Tilley: basalt tetrahedron","arg.yoder_tilley.kind.etiqueta":"View","d.cmas.nombre":"CMAS: projection from olivine","arg.cmas.kind.etiqueta":"Plane","d.spider.nombre":"Multi-element and REE patterns (spider)","arg.spider.elements.etiqueta":"Elements","arg.spider.norm.etiqueta":"Normalization (Sun and McDonough, 1989)","d.harker.nombre":"Harker: variation diagrams","arg.harker.x_col.etiqueta":"X axis","arg.harker.y_cols.etiqueta":"Y axes","d.scatter.nombre":"X–Y plot","arg.scatter.x_col.etiqueta":"X axis","arg.scatter.y_col.etiqueta":"Y axis","d.ternary.nombre":"Free ternary plot","arg.ternary.columns.etiqueta.0":"Left vertex","arg.ternary.columns.etiqueta.1":"Top vertex","arg.ternary.columns.etiqueta.2":"Right vertex","d.piper.nombre":"Piper","d.stiff.nombre":"Stiff","d.cl_so4_hco3.nombre":"Cl–SO₄–HCO₃","d.cl_li_b.nombre":"Cl–Li–B","d.na_k_mg.nombre":"Na–K–Mg (Giggenbach)","op.title":"Title","op.title.ayuda":"Empty: the title of the library. It accepts formulas such as SiO$_2$.","op.tamano":"Width and height, in inches","op.tamano.ayuda":"A wider figure leaves room for the legend.","op.tamano.vacio":"the size of the library","op.ms":"Symbol size","op.marker":"Symbol","op.legend":"Show the legend of the groups","op.grid":"Show grid lines","op.closure":"Normalize oxides to 100 wt%","op.closure.ayuda":"If essential oxides for closure are missing, original values are plotted where axis data are available. Check the messages.","op.esquema_tas":"Scheme","op.abbrev":"Abbreviate the field names","op.abbrev.ayuda":"Only with the scheme of Le Maitre.","op.irvine":"Boundary of Irvine and Baragar (1971)","op.is_line":"Line A/CNK = 1.1 (I- and S-type granites)","op.apatite":"Subtract the CaO of apatite in A/CNK","op.basalt_range":"Plot only 12 \u003c CaO + MgO \u003c 20 wt%","op.normalization":"Chondrite","op.iron":"Oxidation state of iron","op.iron.ayuda":"The norm needs FeO and Fe₂O₃ separately. This choice changes the result: state it with the figure.","op.minor_as_zero":"Take missing TiO₂, MnO and P₂O₅ as zero","op.minor_as_zero.ayuda":"An assumption that changes the norm: state it.","op.quartz_rich":"Plot only rocks with more than 10 % normative quartz","op.granitic":"Plot only granitic rocks (ab + or + Q > 80 %)","op.minima":"Minima and eutectics","op.mode":"Draw","op.mode.ayuda":"The area is not a statistical interval.","op.markersize":"Symbol size","op.markersize.vacio":"automatic","op.note":"Note explaining dashed lines and areas","op.drop_nonpositive":"Take zeros as missing","op.drop_empty":"Remove elements without data from the axis","op.bridge_gaps":"Join gaps with a dashed line","op.max_gap":"Maximum number of missing elements to join","op.max_gap.vacio":"all","op.calc_from_oxides":"Estimate K, Ti and P from K₂O, TiO₂ and P₂O₅","op.calc_from_oxides.ayuda":"They are estimates, not measurements (hollow symbols).","op.dropna":"Only samples with all the elements","op.as_reported":"Without adjustments (overrides the options above)","u.eje_duplicado":"{columna} (duplicate; free axis only)","op.facies":"Facies boundaries (Back, 1966)","op.units":"Units of the table","op.trace_units":"Units of Li and B","op.trace_units.ayuda":"Cl is always in mg/L.","op.tolerance":"Tolerance of the ion balance (%)","op.drop_unbalanced":"Leave out samples beyond the tolerance","op.censored":"Values «\u003cx»","op.label":"Column with the sample name","op.escala_stiff":"Scale","op.ncols":"Panels per row","op.labels":"Names of the water types","op.temperatures":"Marked temperatures (°C)","op.temperatures.vacio":"no marks","op.isotherms":"K–Na and K–Mg isotherms at those temperatures","p.espacios":"Strip spaces from column names","p.espacios.ayuda":"« SiO2 » becomes «SiO2».","p.nombres":"Recognize name variants","p.nombres.ayuda":"Case, inner spaces and a unit suffix equal to the expected one: «sio2», «SiO2 (wt%)». It never converts units.","p.numeros":"Convert text to numbers","p.numeros.ayuda":"«\u003c0.5» becomes half of the limit (0.25); other text becomes missing, with a warning.","p.feot":"Calculate FeOT","p.feot.ayuda":"FeOT = FeO + 0.8998 × Fe₂O₃ where FeOT is missing, zero or invalid (negative or infinite).","p.closure":"Normalize to 100 wt%","p.closure.ayuda":"If essential oxides for closure are missing, original values are plotted where axis data are available. Check the messages.","p.closure.no":"This diagram has no normalization option.","p.fijo":"Always done by geochem:","p.fijo.rocas":"Negative and infinite concentrations are taken as missing.","p.fijo.aguas":"Text is read as numbers, and negative and infinite concentrations are taken as missing. Values «\u003cx» follow the choice in «Options».","e.version":"The catalog describes geochem {catalogo}, but {instalada} was installed.","e.diagrama":"That diagram is not in the catalog.","e.utf16":"The file is in UTF-16. Save it as «CSV UTF-8» and load it again.","e.no_utf8":"The file is not in UTF-8. Choose «Latin-1» as the encoding.","e.vacio":"The file is empty.","e.formato_no_valido":"That format is not valid.","e.coma_doble":"The comma cannot be both the column separator and the decimal mark. Change one of them.","e.libro_grande":"The workbook takes more than {maximo} MB when opened. Save only the sheet you need, as .csv.","e.hoja":"That sheet is not in the workbook.","e.muchas_columnas":"The table has {n} columns; the maximum is {maximo}. Remove those you do not need.","e.muchas_filas":"The table has more than {maximo} rows, the maximum. Divide it.","e.hoja_sin_filas":"The sheet «{hoja}» has no rows with data. Choose another sheet of the workbook.","e.sin_filas":"The file has a header, but no rows with data.","e.solo_vacias":"The table has only empty rows.","e.repetidas":"Repeated columns in the header: {nombres}. Change their names in the file.","e.memoria":"The table does not fit in the memory of the browser. Load a smaller one.","e.python":"Python could not finish the operation. The original message can help to find the value that fails.","e.archivo_grande":"The file is larger than {maximo} MB. Load a smaller table.","e.tipo_archivo":"This file type is not supported. Save the table as .csv or .xlsx.","e.no_leido":"The browser could not read the file. Choose it again.","e.valor":"The value of «{opcion}» is not valid.","e.numero":"«{opcion}» needs a number.","e.rango":"«{opcion}» must be between {minimo} and {maximo}.","e.cantidad":"«{opcion}» needs {n} numbers.","e.entero":"«{opcion}» must be a whole number.","e.hierro":"Choose the oxidation state of iron: the norm needs it, and it changes the result.","e.razon":"Write a Fe₂O₃/FeO ratio between 0 and 10.","e.sin_tabla":"Load a table first.","e.opciones":"Options that this diagram does not have: {nombres}.","e.eje_sin_columna":"Choose a column for each axis.","e.sin_columna":"The column «{columna}» is not in the table.","e.dos_columnas":"Two different columns would have the name {nombre}.","e.sin_ejes":"Choose at least one column for the Y axes.","e.vertices":"Choose the three vertices.","e.eje_repetido":"The same column is in more than one axis: choose different columns.","e.grupo_es_dato":"«{columna}» is a value of this diagram. Choose another column for the groups or labels.","e.grupos":"«{columna}» has {n} different values, and the groups must be from 1 to {maximo}. Choose a column with categories.","e.elementos_ajenos":"Elements without a normalization value in Sun and McDonough (1989): {nombres}.","e.sin_elementos":"Choose at least one element.","e.elementos_sin_columna":"None of the chosen elements has a column.","e.feot_apagado":"This diagram needs FeOT, and «{paso}» is off. Turn it on, or add a column FeOT.","e.faltan":"Columns missing for this diagram: {nombres}.","e.eje_con_texto":"The column «{columna}» has text, such as «{ejemplo}», and cannot be an axis. Correct the table, or check the decimal mark and the pre-processing.","e.sin_figura":"Draw a plot first.","e.otra_figura":"The figure changed before the download. Download it again.","a.filas_largas":"Some rows have more cells than the header: the extra cells were not read. Check the separator and the file.","a.repetidas":"Repeated columns in the header: {nombres}. They are shown with their column number, and none is used as a component. Leave the exact name in only one.","a.filas_vacias":"Completely empty rows that are not used: {n}.","a.una_columna":"Only one column was read: the separator is probably not the one of the file.","a.sinteticos":"Synthetic data, invented to try the page. They are not analyses of real rocks or waters.","a.con_coma":"There are numbers with commas in {nombres}. If the comma is a decimal mark, choose «Comma» in Decimal.","a.vista":"The preview shows the first {n} columns.","a.renombradas":"Column names recognized: {nombres}.","a.pasos_apagados":"Pre-processing turned off: {pasos}.","a.censura":"Values below the detection limit («\u003cx») replaced by half of the limit: {cuenta}.","a.feot":"FeOT calculated as FeO + 0.8998 × Fe2O3 in {n} of {total} samples.","a.feot_parcial":"FeOT calculated as FeO + 0.8998 × Fe2O3 in {n} of {total} samples, because it was missing, zero or invalid. The others use the column FeOT.","a.ti":"Ti (ppm) calculated from TiO2 (wt%) in {n} of {total} samples.","a.ti_parcial":"Ti (ppm) calculated from TiO2 (wt%) in {n} of {total} samples, because they have no positive value in the column Ti. The others use Ti (ppm), which has priority.","a.ninguna":"No sample was drawn: the figure has only the template. Check the messages below.","a.fuera":"Samples outside the limits of the axes: {n}. They exist, but the figure does not show them.","a.fuente":"The font of the plot lacks some character of the texts: a box can appear.","a.sin_traducir":"{original}","a.nada":"geochem reported no problems with these data.","g.0":"FeOT cannot be calculated in {1} samples, because an iron value cannot be read. Correct those cells (a decimal comma?) or leave them empty if it was not measured.","g.1":"No sample has the necessary data.","g.2":"There are {1} samples, and the maximum of this plot is {2}. Load a table with fewer rows.","g.3":"Repeated columns: {1}.","g.4":"The groups cannot be «{1}», because it is an axis of the diagram.","g.5":"The norm needs FeO and Fe2O3, or a way to divide the total iron.","g.6":"None of the chosen elements has a column in the table.","g.7":"Missing columns: {1}","g.8":"The file has no columns that can be read.","g.9":"Row {1} of the file has a different number of cells. Check the separator and that row.","g.10":"The file is not a valid .xlsx workbook. Open it and save it again as .xlsx.","g.11":"A title or a group name has a formula ($…$) that Matplotlib cannot read.","c.instalar":"In the terminal:","c.leer":"1. Read the table (the file must be in the working folder)","c.repetidas":"Names as text; repeated ones have their column number","c.espacios":"spaces around the names","c.etiquetas":"Labels as text: '001' is not 1, and 'NA' is not an empty cell","c.vacias":"empty rows","c.columnas":"2. Choose the columns, with the names that geochem uses","c.comas":"Decimal comma in the columns that also have text, such as '\u003c0,5'","c.numeros":"text to numbers; '\u003cx' is half of the limit","c.preproc":"numbers, '\u003cx' and FeOT","c.feot":"FeOT = FeO + 0.8998 Fe2O3 where it is missing","c.graficar":"3. Plot","c.guardar":"4. Save and show","c.editable":"editable text in the SVG","u.titulo":"geochem-web","u.intro":"Geochemical diagrams of rocks and waters from your table, with the Python library geochem. Nothing to install, and your data stay on this computer.","u.idioma":"Español","u.idioma.aria":"Cambiar el idioma a español","u.saltar":"Go to the figure","u.preparando":"Preparing Python…","u.avance.aria":"Progress of the preparation of Python","u.paso.0":"Downloading Python…","u.paso.1":"Downloading pandas and Matplotlib…","u.paso.2":"Installing geochem {version} from PyPI…","u.paso.3":"Starting geochem…","u.listo":"Python ready · geochem {version}","u.lento":"The download is taking long: you can wait or try again.","u.reintentar":"Try again","u.detenido":"Python stopped. Press «Try again» to restart it. Detail: {detalle}","u.sin_detalle":"the browser gave no details","u.bloqueado":"This browser or viewer did not allow Python to start. Viewers embedded in other programs often block it. {consejo} Detail: {detalle}","u.consejo":"Open the page in Chrome from its web address (GitHub Pages) or from a local server: python3 -m http.server --bind 127.0.0.1 8765","u.interno":"Python was downloaded, but geochem could not start. Press «Try again». Detail: {detalle}","u.red":"Python or geochem could not be downloaded. The connection may have failed, or your network may block cdn.jsdelivr.net, pypi.org or files.pythonhosted.org. Detail: {detalle}","u.sin_red":"There is no internet connection, and the page needs it to download Python and geochem. Detail: {detalle}","u.datos":"Data","u.archivo":"Your table (.csv, .txt, .tsv or .xlsx)","u.archivo.ayuda":"One row per sample and one column per component. You can also drop the file here.","u.sin_datos":"No data at hand:","u.ej_rocas":"example rocks","u.ej_aguas":"example waters","u.ej_nota":"(synthetic, not real analyses)","u.separador":"Separator","u.detectar":"Detect","u.coma":"Comma ,","u.punto_coma":"Semicolon ;","u.tabulador":"Tab","u.decimal":"Decimal","u.dec_punto":"Point 1.5","u.dec_coma":"Comma 1,5","u.codificacion":"Encoding","u.hoja":"Sheet of the workbook","u.vista":"Preview of the table","u.resumen_csv":"{archivo}: {filas} rows and {columnas} columns. Separator: {separador}; decimal: {decimal}; {codificacion}.","u.resumen_xlsx":"{archivo}: {filas} rows and {columnas} columns. Sheet: {hoja}.","u.s_coma":"comma","u.s_punto_coma":"semicolon","u.s_tab":"tab","u.s_punto":"point","u.preproceso":"Pre-processing","u.diagrama":"Diagram","u.tipo":"Type of diagram","u.faltan_menu":"{nombre} · missing columns","u.columnas":"Columns and units","u.columnas.sin_tabla":"load a table","u.n_reconocidas":"{n} recognized","u.n_renombradas":"{n} renamed","u.n_desconocidas":"{n} not recognized","u.n_faltan":"missing: {nombres}","u.col_intro":"Optional check. geochem finds the columns by name and does not verify the units.","u.col_renombradas":"Renamed automatically: {nombres}.","u.col_desconocidas":"Not recognized, and not a problem: {nombres}. They can be used for groups and in the X–Y, Harker and ternary plots.","u.col_tabla":"Columns used by this diagram","u.col_componente":"Component","u.col_columna":"Column","u.col_unidad":"Unit","u.col_rango":"Range","u.col_vacias":"Empty","u.nombres":"Names to use in your table","u.nombres_oxidos":"Major oxides, in wt%:","u.nombres_elementos":"Trace elements, in ppm:","u.nombres_iones":"Waters, in mg/L (pH without unit):","u.nombres_nota":"FeOT is the total iron as FeO. Names are case sensitive in geochem.","u.plantilla_rocas":"Download template for rocks (CSV)","u.plantilla_aguas":"Download template for waters (CSV)","u.opciones":"Options","u.grupo":"Group by","u.sin_grupos":"No groups","u.g_categorias":"Categories (number of groups)","u.g_numericas":"Numeric columns","u.formato":"Format of the figure","u.elige_columna":"Choose a column","u.feot_calculado":"FeOT (calculated)","u.carga_ejes":"Load a table to choose the axes.","u.lista_elementos":"List of elements","u.l_multi":"Multi-element","u.l_ree":"Rare earth elements (REE)","u.l_otra":"Custom (edit below)","u.elementos_orden":"Elements, in the order of the axis","u.sin_titulo":"No title","u.numeros_ayuda":"Separate the numbers with semicolons.","u.numeros_vacio":"Empty: {vacio}.","u.elige_opcion":"Choose an option","u.razon":"Fe₂O₃/FeO ratio, by mass","u.fila":"Row number (from 0)","u.graficar":"Plot","u.cancelar":"Cancel","u.leyendo":"Reading the table…","u.en_espera":"The table will be read when Python is ready.","u.lectura_cancelada":"Reading canceled. Python is restarting.","u.dibujando":"Drawing…","u.no_dibujo":"The plot could not be drawn.","u.figura_lista":"Figure ready. {conteo}","u.figura":"Figure","u.vacio":"The figure will appear here. Load a table, choose a diagram and press «Plot».","u.antigua":"Something changed after drawing: this is the previous figure. Press «Plot» to update it.","u.svg":"Download SVG","u.png":"Download PNG (300 dpi)","u.texto_svg":"Text in the SVG","u.svg_editable":"Editable","u.svg_trazos":"Outlines (identical everywhere)","u.avisos":"Messages","u.originales":"Full output of geochem","u.sin_mensajes":"(no messages)","u.original":"Original message","u.codigo":"Equivalent Python code","u.codigo.ayuda":"This program repeats the figure on your computer, with your file in the working folder.","u.copiar":"Copy code","u.copiado":"Code copied","u.copia_manual":"Copy the selected text","u.referencias":"References","u.sin_referencias":"General plot, without a reference of its own. If you reproduce a published diagram, cite its paper.","u.conteo":"{filas} rows read; {n} samples plotted.","u.conteo_paneles":"{filas} rows read; from {minimo} to {n} samples plotted per panel.","u.f_donde":"Where does Python run?","u.f_donde.texto":"In this browser. Pyodide is Python compiled for the web: the page downloads it, installs the published version of geochem and processes the table in the memory of the tab. No server receives your data. Opening the page downloads about 22 MB from jsDelivr and PyPI; the browser usually keeps them for the next visit.","u.f_inicio":"If the page does not start","u.f_inicio.texto":"Open it in Chrome from its web address. The copy on your computer was tested with a double click only in Chrome; viewers embedded in other programs can block Python. The alternative is a local server: run this command in the folder of the page, and open http://127.0.0.1:8765/","u.f_fuera":"Using geochem outside this page","u.f_fuera.texto":"With Python 3.9 or later, install this same version in the terminal and run the code shown with each figure. For .xlsx tables, use geochem[excel].","u.f_docs":"Documentation and examples:","u.f_citar":"How to cite","u.f_citar.texto":"Cite also the original reference of each diagram.","u.pie":"The fields are a guide, not a proof: many boundaries were digitized from published figures.","op.fe2_fraction":"Fe²⁺ fraction for Mg#","op.fe2_fraction.ayuda":"Only when Mg# is calculated: the part of FeOT taken as FeO. With 1, Mg# is the lowest.","dec.faltan":"Missing for this diagram: {nombres}. The names must be exact: see «Columns and units».","dec.feot":"This diagram needs FeOT. Turn on «{paso}», or add a column FeOT.","dec.hierro":"Choose the oxidation state of iron in «Options».","dec.mayor_100":"{componente} reaches {maximo}: it cannot be wt%. Check the units of the table.","dec.variante":"«{columna}» looks like {componente}, but the recognition of variants is off. Turn it on, or rename the column in the file.","dec.sinonimo":"«{columna}» is not used. If it is {componente} in {esperada}, name it «{componente}» in the file.","dec.ambigua":"«{columna}» is not used, because it can be something else. If it is {componente} in {esperada}, name it «{componente}» in the file.","dec.fe2o3t":"«{columna}» looks like total iron as Fe₂O₃, and it is not used. Correct the file: add a column FeOT, in wt% (FeOT = 0.8998 × total Fe₂O₃). Or, if the table has no FeO, name this column «Fe2O3», in wt%, and FeOT will be calculated.","dec.varias":"«{columna}» is one of several columns that look like {componente}, and none is used. In the file, leave the name «{componente}» only in the correct one, in {esperada}.","dec.coordenada":"«Y» is not used, because with a column «X» it can be a coordinate. If it is yttrium, name it «Y (ppm)» in the file.","dec.ppm_agua":"«{columna}» is not used: ppm equals mg/L only in dilute waters. If that is the case, name it «{componente}» in the file.","dec.unidad":"«{columna}» says {unidad} and is not used: {componente} must be in {esperada}. This page does not convert units: correct the values and the name in the file.","dec.unidad_opcion":"«{columna}» says {unidad} and is not used, because the diagram now expects {esperada}. Choose {unidad} in «{opcion}», under «Options», if all those columns have that unit.","e.nulo":"The file has a null character in line {fila}, position {posicion}: it can be damaged. Correct that cell, or save the table again.","e.con_texto":"These columns have text and the step «{paso}» is off: {nombres}. Turn it on, or leave only numbers in those columns.","a.sin_usar":"Columns that could belong to this diagram and were not used, because of their name or unit: {nombres}.","a.relegadas":"Similar columns that were not used, because the exact name has priority: {nombres}.","u.n_pendientes":"{n} to correct","u.col_relegadas":"Not used, because the exact name has priority: {nombres}.","u.mg_calculado":"Mg# (calculated)","fam.classification":"Rock classification","fam.series":"Magma series and alumina saturation","fam.basalts":"Tectonic setting: basalts","fam.granitoids":"Tectonic setting: granitoids","fam.adakites":"Adakites","fam.normative":"Normative diagrams and projections","fam.general":"Multi-element and general plots","fam.waters":"Waters","arg.winchester_floyd.kind.Zr/TiO2-Nb/Y":"Zr/TiO₂ – Nb/Y","arg.winchester_floyd.kind.SiO2-Nb/Y":"SiO₂ – Nb/Y","arg.winchester_floyd.kind.SiO2-Zr/TiO2":"SiO₂ – Zr/TiO₂","arg.R1R2.scheme.volcanic":"Volcanic rocks","arg.R1R2.scheme.plutonic":"Plutonic rocks","arg.K2O_SiO2.scheme.peccerillo":"Peccerillo and Taylor (1976)","arg.K2O_SiO2.scheme.lemaitre":"Le Maitre et al. (1989)","arg.K2O_SiO2.scheme.rickwood":"Rickwood (1989), bands","arg.pearce_cann.kind.Ti-Zr-Y":"Ti–Zr–Y (ternary)","arg.pearce_cann.kind.Ti-Zr-Sr":"Ti–Zr–Sr (ternary)","arg.pearce_cann.kind.Ti-Zr":"Ti–Zr (x–y)","arg.wood.kind.Th-Hf-Ta":"Th–Hf–Ta","arg.wood.kind.Th-Zr-Nb":"Th–Zr–Nb","arg.pearce_granite.kind.Nb-Y":"Nb – Y","arg.pearce_granite.kind.Ta-Yb":"Ta – Yb","arg.pearce_granite.kind.Rb-(Y+Nb)":"Rb – (Y + Nb)","arg.pearce_granite.kind.Rb-(Yb+Ta)":"Rb – (Yb + Ta)","arg.yoder_tilley.kind.3D":"Tetrahedron (3D)","arg.yoder_tilley.kind.2D":"Three triangles (Thompson, 1984)","arg.cmas.kind.CS-MS-A":"CS–MS–A","arg.cmas.kind.Ne-Di-Qz":"Ne–Di–Qz","arg.spider.norm.chondrite":"C1 chondrite","arg.spider.norm.mantle":"Primitive mantle","arg.spider.norm.nmorb":"N-MORB","arg.spider.norm.oib":"OIB","op.marker.o":"Circle","op.marker.s":"Square","op.marker.^":"Triangle","op.marker.D":"Diamond","op.marker.v":"Inverted triangle","op.marker.*":"Star","op.marker.x":"Cross","op.esquema_tas.lemaitre":"Le Maitre et al. (1989), volcanic","op.esquema_tas.cox_volcanic":"Cox et al. (1979), volcanic","op.esquema_tas.cox_plutonic":"Cox–Wilson, plutonic","op.normalization.N74":"Nakamura (1974)","op.normalization.SM89":"Sun and McDonough (1989)","op.normalization.MS95":"McDonough and Sun (1995)","op.iron.medido":"Measured FeO and Fe₂O₃","op.iron.lemaitre_volcanic":"Divide FeOT: Le Maitre (1976), volcanic","op.iron.lemaitre_plutonic":"Divide FeOT: Le Maitre (1976), plutonic","op.iron.razon":"Divide FeOT with a fixed Fe₂O₃/FeO ratio","op.minima.H2O":"With H₂O","op.minima.dry":"Dry","op.minima.An":"With An","op.minima.F":"With F","op.mode.samples":"One line per sample","op.mode.area":"Minimum–maximum area","op.mode.both":"Area and lines","op.units.mg/L":"mg/L","op.units.meq/L":"meq/L","op.trace_units.mg/L":"mg/L","op.trace_units.ug/L":"µg/L (ppb)","op.censored.half":"Half of the limit","op.censored.missing":"Missing","op.escala_stiff.common":"Common (widths can be compared)","op.escala_stiff.sample":"Own scale in each panel","d.TAS.uso":"{uso}","d.TAS.evitar":"Avoid: {evitar}","d.R1R2.uso":"{uso}","d.R1R2.evitar":"Avoid: {evitar}","d.jensen.uso":"{uso}","d.jensen.evitar":"Avoid: {evitar}","d.winchester_floyd.uso":"{uso}","d.winchester_floyd.evitar":"Avoid: {evitar}","d.AFM.uso":"{uso}","d.AFM.evitar":"Avoid: {evitar}","d.K2O_SiO2.uso":"{uso}","d.K2O_SiO2.evitar":"Avoid: {evitar}","d.miyashiro.uso":"{uso}","d.miyashiro.evitar":"Avoid: {evitar}","d.shand.uso":"{uso}","d.shand.evitar":"Avoid: {evitar}","d.pearce_cann.uso":"{uso}","d.pearce_cann.evitar":"Avoid: {evitar}","d.wood.uso":"{uso}","d.wood.evitar":"Avoid: {evitar}","d.meschede.uso":"{uso}","d.meschede.evitar":"Avoid: {evitar}","d.shervais.uso":"{uso}","d.shervais.evitar":"Avoid: {evitar}","d.cabanis.uso":"{uso}","d.cabanis.evitar":"Avoid: {evitar}","d.mullen.uso":"{uso}","d.mullen.evitar":"Avoid: {evitar}","d.cr_y.uso":"{uso}","d.cr_y.evitar":"Avoid: {evitar}","d.tkp.uso":"{uso}","d.tkp.evitar":"Avoid: {evitar}","d.taktip.uso":"{uso}","d.taktip.evitar":"Avoid: {evitar}","d.pearce_granite.uso":"{uso}","d.pearce_granite.evitar":"Avoid: {evitar}","d.harris.uso":"{uso}","d.harris.evitar":"Avoid: {evitar}","d.la_yb.uso":"{uso}","d.la_yb.evitar":"Avoid: {evitar}","d.sr_y.uso":"{uso}","d.sr_y.evitar":"Avoid: {evitar}","d.barker.uso":"{uso}","d.barker.evitar":"Avoid: {evitar}","d.streckeisen_lemaitre.uso":"{uso}","d.streckeisen_lemaitre.evitar":"Avoid: {evitar}","d.qz_ab_or.uso":"{uso}","d.qz_ab_or.evitar":"Avoid: {evitar}","d.yoder_tilley.uso":"{uso}","d.yoder_tilley.evitar":"Avoid: {evitar}","d.cmas.uso":"{uso}","d.cmas.evitar":"Avoid: {evitar}","d.scatter.uso":"{uso}","d.scatter.evitar":"Avoid: {evitar}","d.harker.uso":"{uso}","d.harker.evitar":"Avoid: {evitar}","d.ternary.uso":"{uso}","d.ternary.evitar":"Avoid: {evitar}","d.spider.uso":"{uso}","d.spider.evitar":"Avoid: {evitar}","d.piper.uso":"{uso}","d.piper.evitar":"Avoid: {evitar}","d.stiff.uso":"{uso}","d.stiff.evitar":"Avoid: {evitar}","d.cl_so4_hco3.uso":"{uso}","d.cl_so4_hco3.evitar":"Avoid: {evitar}","d.cl_li_b.uso":"{uso}","d.cl_li_b.evitar":"Avoid: {evitar}","d.na_k_mg.uso":"{uso}","d.na_k_mg.evitar":"Avoid: {evitar}","m.single_oxide":"{original}","m.group_missing":"{original}","m.closure_disabled":"{original}","m.closure_unavailable":"{original}","m.not_normalized":"{original}","m.approximate_closure":"{original}","m.missing_value":"{original}","m.impossible_values":"{original}","m.invalid_text":"{original}","m.iron_text":"{original}","m.comma_text":"{original}","m.coordinate_y":"{original}","m.basalt_range":"{original}","m.silica_range":"{original}","m.silica_missing":"{original}","m.silica_column_missing":"{original}","m.invalid_composition":"{original}","m.invalid_ratio":"{original}","m.low_quartz":"{original}","m.low_granitic":"{original}","m.missing_oxides":"{original}","m.insufficient_silica":"{original}","m.missing_iron":"{original}","m.no_feldspar":"{original}","m.undefined_anor":"{original}","m.invalid_projection":"{original}","m.outside_triangle":"{original}","m.spider_summary":"{original}","m.element_missing":"{original}","m.adjustments":"{original}","m.zero_removed":"{original}","m.gap_too_large":"{original}","m.bridged_gaps":"{original}","m.note_shown":"{original}","m.oxide_estimate":"{original}","m.no_estimate":"{original}","m.area_limits":"{original}","m.area_inside":"{original}","m.area_estimates":"{original}","m.area_gaps":"{original}","m.areas":"{original}","m.charge_balance":"{original}","m.invalid_water":"{original}","m.trace_units":"{original}","m.zero_value":"{original}","m.zero_total":"{original}","m.below_limit":"{original}","m.optional_missing":"{original}","m.alkalinity":"{original}","m.mg_number":"{original}","m.feldspathoids":"{original}","m.empty_norm":"{original}","m.only_olivine":"{original}","m.only_plagioclase":"{original}","m.no_adjustments":"{original}","m.partial_closure":"{original}","m.no_normalization":"{original}","m.invalid_norm":"{original}","m.no_data":"{original}","m.excluded":"{original}","m.plotted":"{original}","u.excluidas":"Excluded data rows (starting at 1)"},"es":{"d.TAS.nombre":"TAS: álcalis totales–sílice","d.winchester_floyd.nombre":"Winchester–Floyd: volcánicas alteradas","arg.winchester_floyd.kind.etiqueta":"Variante","d.R1R2.nombre":"R1–R2 (De la Roche)","arg.R1R2.scheme.etiqueta":"Nombres de los campos","d.K2O_SiO2.nombre":"K₂O–SiO₂: series de potasio","arg.K2O_SiO2.scheme.etiqueta":"Límites","d.AFM.nombre":"AFM","d.miyashiro.nombre":"Miyashiro: FeOT/MgO–SiO₂","d.jensen.nombre":"Jensen: cationes Al–(Fe+Ti)–Mg","d.shand.nombre":"Shand: saturación en alúmina","d.pearce_cann.nombre":"Pearce y Cann: Ti–Zr–Y, Ti–Zr–Sr, Ti–Zr","arg.pearce_cann.kind.etiqueta":"Variante","d.wood.nombre":"Wood: Th–Hf–Ta","arg.wood.kind.etiqueta":"Variante","d.meschede.nombre":"Meschede: Zr–Nb–Y","d.shervais.nombre":"Shervais: Ti–V","d.cabanis.nombre":"Cabanis y Lecolle: La–Y–Nb","d.mullen.nombre":"Mullen: MnO–TiO₂–P₂O₅","d.cr_y.nombre":"Pearce: Cr–Y","d.tkp.nombre":"TiO₂–K₂O–P₂O₅","d.taktip.nombre":"TAKTIP: basaltos continentales","d.pearce_granite.nombre":"Pearce: granitos","arg.pearce_granite.kind.etiqueta":"Variante","d.harris.nombre":"Harris: Hf–Rb–Ta","d.sr_y.nombre":"Sr/Y–Y","d.la_yb.nombre":"(La/Yb)N–YbN","d.barker.nombre":"Barker: An–Ab–Or","d.streckeisen_lemaitre.nombre":"Streckeisen y Le Maitre: Q′(F′)–ANOR","d.qz_ab_or.nombre":"Q–Ab–Or: sistema granítico","d.yoder_tilley.nombre":"Yoder y Tilley: tetraedro de basaltos","arg.yoder_tilley.kind.etiqueta":"Vista","d.cmas.nombre":"CMAS: proyección desde olivino","arg.cmas.kind.etiqueta":"Plano","d.spider.nombre":"Multielementos y REE (spider)","arg.spider.elements.etiqueta":"Elementos","arg.spider.norm.etiqueta":"Normalización (Sun y McDonough, 1989)","d.harker.nombre":"Harker: variación","arg.harker.x_col.etiqueta":"Eje X","arg.harker.y_cols.etiqueta":"Ejes Y","d.scatter.nombre":"Gráfico X–Y","arg.scatter.x_col.etiqueta":"Eje X","arg.scatter.y_col.etiqueta":"Eje Y","d.ternary.nombre":"Ternario libre","arg.ternary.columns.etiqueta.0":"Vértice izquierdo","arg.ternary.columns.etiqueta.1":"Vértice superior","arg.ternary.columns.etiqueta.2":"Vértice derecho","d.piper.nombre":"Piper","d.stiff.nombre":"Stiff","d.cl_so4_hco3.nombre":"Cl–SO₄–HCO₃","d.cl_li_b.nombre":"Cl–Li–B","d.na_k_mg.nombre":"Na–K–Mg (Giggenbach)","op.title":"Título","op.title.ayuda":"Vacío: usa el título de la biblioteca. Acepta fórmulas como SiO$_2$.","op.tamano":"Ancho y alto, en pulgadas","op.tamano.ayuda":"Una figura más ancha deja espacio a la leyenda.","op.tamano.vacio":"el tamaño de la biblioteca","op.ms":"Tamaño de símbolo","op.marker":"Símbolo","op.legend":"Mostrar leyenda de grupos","op.grid":"Mostrar cuadrícula","op.closure":"Normalizar óxidos a 100 wt%","op.closure.ayuda":"Si faltan óxidos esenciales para el cierre, se grafican los valores originales cuando están disponibles los ejes. Revisa los avisos.","op.esquema_tas":"Esquema","op.abbrev":"Abreviar nombres de campos","op.abbrev.ayuda":"Solo con el esquema de Le Maitre.","op.irvine":"Límite de Irvine y Baragar (1971)","op.is_line":"Línea A/CNK = 1,1 (granitos I y S)","op.apatite":"Restar el CaO del apatito en A/CNK","op.basalt_range":"Graficar solo 12 \u003c CaO + MgO \u003c 20 wt%","op.normalization":"Condrito","op.iron":"Estado de oxidación del hierro","op.iron.ayuda":"La norma necesita FeO y Fe₂O₃ por separado. Esta elección cambia el resultado: indícala al presentar la figura.","op.minor_as_zero":"Tomar TiO₂, MnO y P₂O₅ faltantes como cero","op.minor_as_zero.ayuda":"Supuesto que cambia la norma: decláralo.","op.quartz_rich":"Graficar solo rocas con más de 10 % de cuarzo normativo","op.granitic":"Graficar solo rocas graníticas (ab + or + Q > 80 %)","op.minima":"Mínimos y eutécticos","op.mode":"Dibujar","op.mode.ayuda":"El área no es un intervalo estadístico.","op.markersize":"Tamaño de símbolo","op.markersize.vacio":"automático","op.note":"Nota que explica líneas punteadas y áreas","op.drop_nonpositive":"Tomar ceros como faltantes","op.drop_empty":"Quitar del eje los elementos sin datos","op.bridge_gaps":"Unir vacíos con línea punteada","op.max_gap":"Máximo de elementos faltantes que se unen","op.max_gap.vacio":"todos","op.calc_from_oxides":"Estimar K, Ti y P desde K₂O, TiO₂ y P₂O₅","op.calc_from_oxides.ayuda":"Son estimaciones, no mediciones (símbolos huecos).","op.dropna":"Solo muestras con todos los elementos","op.as_reported":"Sin ajustes (anula las opciones anteriores)","u.eje_duplicado":"{columna} (duplicada; solo como eje libre)","op.facies":"Límites de facies (Back, 1966)","op.units":"Unidades de la tabla","op.trace_units":"Unidades de Li y B","op.trace_units.ayuda":"El Cl siempre va en mg/L.","op.tolerance":"Tolerancia del balance iónico (%)","op.drop_unbalanced":"Excluir muestras fuera de la tolerancia","op.censored":"Valores «\u003cx»","op.label":"Columna con el nombre de la muestra","op.escala_stiff":"Escala","op.ncols":"Paneles por fila","op.labels":"Nombres de los tipos de agua","op.temperatures":"Temperaturas marcadas (°C)","op.temperatures.vacio":"sin marcas","op.isotherms":"Isotermas K–Na y K–Mg a esas temperaturas","p.espacios":"Quitar espacios de los nombres de columnas","p.espacios.ayuda":"« SiO2 » pasa a «SiO2».","p.nombres":"Reconocer variantes de los nombres","p.nombres.ayuda":"Mayúsculas, espacios internos y una unidad igual a la esperada: «sio2», «SiO2 (wt%)». Nunca convierte unidades.","p.numeros":"Convertir texto en números","p.numeros.ayuda":"«\u003c0.5» pasa a la mitad del límite (0,25); otros textos quedan como faltantes, con aviso.","p.feot":"Calcular FeOT","p.feot.ayuda":"FeOT = FeO + 0,8998 × Fe₂O₃ donde FeOT falta, es cero o no es válido (negativo o infinito).","p.closure":"Normalizar a 100 wt%","p.closure.ayuda":"Si faltan óxidos esenciales para el cierre, se grafican los valores originales cuando están disponibles los ejes. Revisa los avisos.","p.closure.no":"Este diagrama no tiene opción de normalización.","p.fijo":"geochem siempre hace esto:","p.fijo.rocas":"Las concentraciones negativas e infinitas se toman como faltantes.","p.fijo.aguas":"El texto se lee como número, y las concentraciones negativas e infinitas se toman como faltantes. Los valores «\u003cx» siguen lo elegido en «Opciones».","e.version":"El catálogo describe geochem {catalogo}, pero se instaló {instalada}.","e.diagrama":"Ese diagrama no está en el catálogo.","e.utf16":"El archivo está en UTF-16. Guárdalo como «CSV UTF-8» y vuelve a cargarlo.","e.no_utf8":"El archivo no está en UTF-8. Elige «Latin-1» en la codificación.","e.vacio":"El archivo está vacío.","e.formato_no_valido":"Ese formato no es válido.","e.coma_doble":"La coma no puede ser a la vez separador de columnas y decimal. Cambia uno de los dos.","e.libro_grande":"El libro ocupa más de {maximo} MB al abrirse. Guarda solo la hoja que necesitas, como .csv.","e.hoja":"Esa hoja no existe en el libro.","e.muchas_columnas":"La tabla tiene {n} columnas; el máximo es {maximo}. Quita las que no necesitas.","e.muchas_filas":"La tabla tiene más de {maximo} filas, el máximo. Divídela.","e.hoja_sin_filas":"La hoja «{hoja}» no tiene filas con datos. Elige otra hoja del libro.","e.sin_filas":"El archivo tiene encabezado, pero ninguna fila con datos.","e.solo_vacias":"La tabla solo tiene filas vacías.","e.repetidas":"Columnas repetidas en el encabezado: {nombres}. Cambia sus nombres en el archivo.","e.memoria":"La tabla no cabe en la memoria del navegador. Carga una más pequeña.","e.python":"Python no pudo completar la operación. El mensaje original puede ayudar a encontrar el dato que falla.","e.archivo_grande":"El archivo supera {maximo} MB. Carga una tabla más pequeña.","e.tipo_archivo":"Formato no admitido. Guarda la tabla como .csv o .xlsx.","e.no_leido":"El navegador no pudo leer el archivo. Vuelve a elegirlo.","e.valor":"Valor no válido en «{opcion}».","e.numero":"«{opcion}» necesita un número.","e.rango":"«{opcion}» debe estar entre {minimo} y {maximo}.","e.cantidad":"«{opcion}» necesita {n} números.","e.entero":"«{opcion}» debe ser un número entero.","e.hierro":"Elige el estado de oxidación del hierro: la norma lo necesita y cambia el resultado.","e.razon":"Escribe una razón Fe₂O₃/FeO entre 0 y 10.","e.sin_tabla":"Primero carga una tabla.","e.opciones":"Opciones que este diagrama no tiene: {nombres}.","e.eje_sin_columna":"Elige una columna para cada eje.","e.sin_columna":"La columna «{columna}» no está en la tabla.","e.dos_columnas":"Dos columnas distintas quedarían con el nombre {nombre}.","e.sin_ejes":"Elige al menos una columna para los ejes Y.","e.vertices":"Elige los tres vértices.","e.eje_repetido":"La misma columna está en más de un eje: elige columnas distintas.","e.grupo_es_dato":"«{columna}» es un dato de este diagrama. Elige otra columna para agrupar o rotular.","e.grupos":"«{columna}» tiene {n} valores distintos, y los grupos deben ser de 1 a {maximo}. Elige una columna con categorías.","e.elementos_ajenos":"Elementos sin valor de normalización en Sun y McDonough (1989): {nombres}.","e.sin_elementos":"Elige al menos un elemento.","e.elementos_sin_columna":"Ninguno de los elementos elegidos tiene una columna.","e.feot_apagado":"Este diagrama necesita FeOT, y «{paso}» está desactivado. Actívalo o agrega una columna FeOT.","e.faltan":"Faltan columnas para este diagrama: {nombres}.","e.eje_con_texto":"La columna «{columna}» tiene texto, como «{ejemplo}», y no puede ser un eje. Corrige la tabla, o revisa el decimal y el preprocesamiento.","e.sin_figura":"Primero dibuja un gráfico.","e.otra_figura":"La figura cambió antes de la descarga. Vuelve a descargarla.","a.filas_largas":"Hay filas con más celdas que el encabezado: las celdas sobrantes no se leyeron. Revisa el separador y el archivo.","a.repetidas":"Columnas repetidas en el encabezado: {nombres}. Se muestran con su número de columna y ninguna se usa como componente. Deja el nombre exacto en una sola.","a.filas_vacias":"Filas completamente vacías que no se usan: {n}.","a.una_columna":"Se leyó una sola columna: probablemente el separador no es el del archivo.","a.sinteticos":"Datos sintéticos, inventados para probar la página. No son análisis de rocas ni de aguas reales.","a.con_coma":"Hay números con coma en {nombres}. Si la coma es decimal, elige «Coma» en Decimal.","a.vista":"La vista previa muestra las primeras {n} columnas.","a.renombradas":"Nombres de columnas reconocidos: {nombres}.","a.pasos_apagados":"Preprocesamiento desactivado: {pasos}.","a.censura":"Valores bajo el límite de detección («\u003cx») reemplazados por la mitad del límite: {cuenta}.","a.feot":"FeOT calculado como FeO + 0,8998 × Fe2O3 en {n} de {total} muestras.","a.feot_parcial":"FeOT calculado como FeO + 0,8998 × Fe2O3 en {n} de {total} muestras, porque estaba vacío o en cero, o contenía un valor no válido. En las demás se usó la columna FeOT.","a.ti":"Ti (ppm) calculado desde TiO2 (wt%) en {n} de {total} muestras.","a.ti_parcial":"Ti (ppm) calculado desde TiO2 (wt%) en {n} de {total} muestras, porque no tienen un valor positivo en la columna Ti. En las demás se usó Ti (ppm), que tiene prioridad.","a.ninguna":"No se dibujó ninguna muestra: la figura solo tiene la plantilla. Revisa los avisos siguientes.","a.fuera":"Muestras fuera de los límites de los ejes: {n}. Existen, pero no se ven en la figura.","a.fuente":"La fuente del gráfico no tiene algún carácter de los textos: puede verse un recuadro.","a.sin_traducir":"{original}","a.nada":"geochem no informó problemas con estos datos.","g.0":"No se puede calcular FeOT en {1} muestras, porque algún valor de hierro no se puede leer. Corrige esas celdas (¿coma decimal?) o déjalas vacías si no se midió.","g.1":"Ninguna muestra tiene los datos necesarios.","g.2":"Hay {1} muestras y el máximo de este gráfico es {2}. Carga una tabla con menos filas.","g.3":"Columnas repetidas: {1}.","g.4":"No se puede agrupar por «{1}», porque es un eje del diagrama.","g.5":"La norma necesita FeO y Fe2O3, o una forma de repartir el hierro total.","g.6":"Ninguno de los elementos elegidos tiene una columna en la tabla.","g.7":"Faltan columnas: {1}","g.8":"El archivo no tiene columnas que se puedan leer.","g.9":"La fila {1} del archivo tiene un número distinto de celdas. Revisa el separador y esa fila.","g.10":"El archivo no es un libro .xlsx válido. Ábrelo y guárdalo de nuevo como .xlsx.","g.11":"Un título o un nombre de grupo tiene una fórmula ($…$) que Matplotlib no puede leer.","c.instalar":"En la terminal:","c.leer":"1. Leer la tabla (el archivo debe estar en la carpeta de trabajo)","c.repetidas":"Nombres como texto; los repetidos llevan su número de columna","c.espacios":"espacios alrededor de los nombres","c.etiquetas":"Etiquetas como texto: '001' no es 1, y 'NA' no es una celda vacía","c.vacias":"filas vacías","c.columnas":"2. Elegir las columnas, con los nombres que usa geochem","c.comas":"Coma decimal en las columnas que también tienen texto, como '\u003c0,5'","c.numeros":"texto a números; '\u003cx' es la mitad del límite","c.preproc":"números, '\u003cx' y FeOT","c.feot":"FeOT = FeO + 0,8998 Fe2O3 donde falta","c.graficar":"3. Graficar","c.guardar":"4. Guardar y mostrar","c.editable":"texto editable en el SVG","u.titulo":"geochem-web","u.intro":"Diagramas geoquímicos de rocas y aguas a partir de tu tabla, con la librería Python geochem. No instalas nada y tus datos no salen de este equipo.","u.idioma":"English","u.idioma.aria":"Switch the language to English","u.saltar":"Ir a la figura","u.preparando":"Preparando Python…","u.avance.aria":"Avance de la preparación de Python","u.paso.0":"Descargando Python…","u.paso.1":"Descargando pandas y Matplotlib…","u.paso.2":"Instalando geochem {version} desde PyPI…","u.paso.3":"Iniciando geochem…","u.listo":"Python listo · geochem {version}","u.lento":"La descarga está tardando: puedes esperar o reintentar.","u.reintentar":"Reintentar","u.detenido":"Python se detuvo. Pulsa «Reintentar» para iniciarlo de nuevo. Detalle: {detalle}","u.sin_detalle":"el navegador no dio detalles","u.bloqueado":"Este navegador o visor no permitió iniciar Python. Los visores integrados en otros programas suelen bloquearlo. {consejo} Detalle: {detalle}","u.consejo":"Abre la página en Chrome desde su dirección web (GitHub Pages) o desde un servidor local: python3 -m http.server --bind 127.0.0.1 8765","u.interno":"Python se descargó, pero geochem no pudo iniciarse. Pulsa «Reintentar». Detalle: {detalle}","u.red":"No se pudo descargar Python o geochem. Puede fallar la conexión, o tu red puede bloquear cdn.jsdelivr.net, pypi.org o files.pythonhosted.org. Detalle: {detalle}","u.sin_red":"No hay conexión a internet, y la página la necesita para descargar Python y geochem. Detalle: {detalle}","u.datos":"Datos","u.archivo":"Tu tabla (.csv, .txt, .tsv o .xlsx)","u.archivo.ayuda":"Una fila por muestra y una columna por componente. También puedes arrastrar el archivo aquí.","u.sin_datos":"Sin datos a mano:","u.ej_rocas":"rocas de ejemplo","u.ej_aguas":"aguas de ejemplo","u.ej_nota":"(sintéticos, no son análisis reales)","u.separador":"Separador","u.detectar":"Detectar","u.coma":"Coma ,","u.punto_coma":"Punto y coma ;","u.tabulador":"Tabulador","u.decimal":"Decimal","u.dec_punto":"Punto 1.5","u.dec_coma":"Coma 1,5","u.codificacion":"Codificación","u.hoja":"Hoja del libro","u.vista":"Vista previa de la tabla","u.resumen_csv":"{archivo}: {filas} filas y {columnas} columnas. Separador: {separador}; decimal: {decimal}; {codificacion}.","u.resumen_xlsx":"{archivo}: {filas} filas y {columnas} columnas. Hoja: {hoja}.","u.s_coma":"coma","u.s_punto_coma":"punto y coma","u.s_tab":"tabulador","u.s_punto":"punto","u.preproceso":"Preprocesamiento","u.diagrama":"Diagrama","u.tipo":"Tipo de diagrama","u.faltan_menu":"{nombre} · faltan columnas","u.columnas":"Columnas y unidades","u.columnas.sin_tabla":"carga una tabla","u.n_reconocidas":"{n} reconocidas","u.n_renombradas":"{n} renombradas","u.n_desconocidas":"{n} no reconocidas","u.n_faltan":"faltan: {nombres}","u.col_intro":"Verificación opcional. geochem busca las columnas por su nombre y no comprueba las unidades.","u.col_renombradas":"Renombradas automáticamente: {nombres}.","u.col_desconocidas":"No reconocidas, y no es un problema: {nombres}. Sirven para agrupar y en los gráficos X–Y, Harker y ternario.","u.col_tabla":"Columnas que usa este diagrama","u.col_componente":"Componente","u.col_columna":"Columna","u.col_unidad":"Unidad","u.col_rango":"Rango","u.col_vacias":"Vacías","u.nombres":"Nombres que debe usar tu tabla","u.nombres_oxidos":"Óxidos mayores, en wt%:","u.nombres_elementos":"Elementos traza, en ppm:","u.nombres_iones":"Aguas, en mg/L (pH sin unidad):","u.nombres_nota":"FeOT es el hierro total como FeO. geochem distingue mayúsculas y minúsculas.","u.plantilla_rocas":"Descargar plantilla de rocas (CSV)","u.plantilla_aguas":"Descargar plantilla de aguas (CSV)","u.opciones":"Opciones","u.grupo":"Agrupar por","u.sin_grupos":"Sin grupos","u.g_categorias":"Categorías (número de grupos)","u.g_numericas":"Columnas numéricas","u.formato":"Formato de la figura","u.elige_columna":"Elige una columna","u.feot_calculado":"FeOT (calculado)","u.carga_ejes":"Carga una tabla para elegir los ejes.","u.lista_elementos":"Lista de elementos","u.l_multi":"Multielemental","u.l_ree":"Tierras raras (REE)","u.l_otra":"Personalizada (edita abajo)","u.elementos_orden":"Elementos, en el orden del eje","u.sin_titulo":"Sin título","u.numeros_ayuda":"Separa los números con punto y coma.","u.numeros_vacio":"Vacío: {vacio}.","u.elige_opcion":"Elige una opción","u.razon":"Razón Fe₂O₃/FeO, en masa","u.fila":"Número de fila (desde 0)","u.graficar":"Graficar","u.cancelar":"Cancelar","u.leyendo":"Leyendo la tabla…","u.en_espera":"La tabla se leerá cuando Python esté listo.","u.lectura_cancelada":"Lectura cancelada. Python se está reiniciando.","u.dibujando":"Dibujando…","u.no_dibujo":"No se pudo dibujar.","u.figura_lista":"Figura lista. {conteo}","u.figura":"Figura","u.vacio":"La figura aparecerá aquí. Carga una tabla, elige un diagrama y pulsa «Graficar».","u.antigua":"Cambiaste algo después de dibujar: esta figura es la anterior. Pulsa «Graficar» para actualizarla.","u.svg":"Descargar SVG","u.png":"Descargar PNG (300 dpi)","u.texto_svg":"Texto del SVG","u.svg_editable":"Editable","u.svg_trazos":"Trazos (idéntico en todo equipo)","u.avisos":"Avisos","u.originales":"Salida completa de geochem (en inglés)","u.sin_mensajes":"(sin mensajes)","u.original":"Mensaje original","u.codigo":"Código Python equivalente","u.codigo.ayuda":"Este programa repite la figura en tu computador, con tu archivo en la carpeta de trabajo.","u.copiar":"Copiar código","u.copiado":"Código copiado","u.copia_manual":"Copia el texto seleccionado","u.referencias":"Referencias","u.sin_referencias":"Gráfico general, sin referencia propia. Si reproduces un diagrama publicado, cita su artículo.","u.conteo":"{filas} filas leídas; {n} muestras graficadas.","u.conteo_paneles":"{filas} filas leídas; entre {minimo} y {n} muestras graficadas por panel.","u.f_donde":"¿Dónde se ejecuta Python?","u.f_donde.texto":"En este navegador. Pyodide es Python compilado para la web: la página lo descarga, instala la versión publicada de geochem y procesa la tabla en la memoria de la pestaña. No hay un servidor que reciba tus datos. Al abrir la página se descargan unos 22 MB desde jsDelivr y PyPI; el navegador suele guardarlos para la próxima vez.","u.f_inicio":"Si la página no inicia","u.f_inicio.texto":"Ábrela en Chrome desde su dirección web. La copia en tu equipo se probó con doble clic solo en Chrome; los visores integrados en otros programas pueden bloquear Python. La alternativa es un servidor local: ejecuta este comando en la carpeta de la página y abre http://127.0.0.1:8765/","u.f_fuera":"Usar geochem fuera de esta página","u.f_fuera.texto":"Con Python 3.9 o posterior, instala esta misma versión en la terminal y ejecuta el código que muestra cada figura. Con tablas .xlsx, usa geochem[excel].","u.f_docs":"Documentación y ejemplos:","u.f_citar":"Cómo citar","u.f_citar.texto":"Cita también la referencia original de cada diagrama.","u.pie":"Los campos son una guía, no una prueba: muchos límites se digitalizaron de figuras publicadas.","op.fe2_fraction":"Fracción de Fe²⁺ para Mg#","op.fe2_fraction.ayuda":"Solo si se calcula Mg#: la parte de FeOT que se toma como FeO. Con 1, Mg# es el menor.","dec.faltan":"Faltan para este diagrama: {nombres}. Los nombres deben ser exactos: revisa «Columnas y unidades».","dec.feot":"Este diagrama necesita FeOT. Activa «{paso}» o agrega una columna FeOT.","dec.hierro":"Elige el estado de oxidación del hierro en «Opciones».","dec.mayor_100":"{componente} llega a {maximo}: no puede ser wt%. Revisa las unidades de la tabla.","dec.variante":"«{columna}» parece {componente}, pero el reconocimiento de variantes está desactivado. Actívalo o cambia el nombre en el archivo.","dec.sinonimo":"«{columna}» no se usa. Si es {componente} en {esperada}, llámala «{componente}» en el archivo.","dec.ambigua":"«{columna}» no se usa, porque puede ser otra cosa. Si es {componente} en {esperada}, llámala «{componente}» en el archivo.","dec.fe2o3t":"«{columna}» parece hierro total como Fe₂O₃, y no se usa. Corrige el archivo: agrega una columna FeOT, en wt% (FeOT = 0,8998 × Fe₂O₃ total). O, si la tabla no tiene FeO, llama a esta columna «Fe2O3», en wt%, y FeOT se calculará.","dec.varias":"«{columna}» es una de varias columnas que parecen {componente}, y no se usa ninguna. En el archivo, deja el nombre «{componente}» solo en la correcta, en {esperada}.","dec.coordenada":"«Y» no se usa, porque con una columna «X» puede ser una coordenada. Si es itrio, llámala «Y (ppm)» en el archivo.","dec.ppm_agua":"«{columna}» no se usa: ppm equivale a mg/L solo en aguas diluidas. Si es el caso, llámala «{componente}» en el archivo.","dec.unidad":"«{columna}» dice {unidad} y no se usa: {componente} debe estar en {esperada}. Esta página no convierte unidades: corrige los valores y el nombre en el archivo.","dec.unidad_opcion":"«{columna}» dice {unidad} y no se usa, porque el diagrama ahora espera {esperada}. Elige {unidad} en «{opcion}», dentro de «Opciones», si todas esas columnas tienen esa unidad.","e.nulo":"El archivo tiene un carácter nulo en la línea {fila}, posición {posicion}: puede estar dañado. Corrige esa celda o guarda de nuevo la tabla.","e.con_texto":"Estas columnas tienen texto y el paso «{paso}» está desactivado: {nombres}. Actívalo o deja solo números en esas columnas.","a.sin_usar":"Columnas que podrían ser de este diagrama y no se usaron, por su nombre o unidad: {nombres}.","a.relegadas":"Columnas parecidas que no se usaron, porque el nombre exacto tiene prioridad: {nombres}.","u.n_pendientes":"{n} por corregir","u.col_relegadas":"No se usan, porque el nombre exacto tiene prioridad: {nombres}.","u.mg_calculado":"Mg# (calculado)","fam.classification":"Clasificación de rocas","fam.series":"Series magmáticas y alúmina","fam.basalts":"Ambiente tectónico: basaltos","fam.granitoids":"Ambiente tectónico: granitoides","fam.adakites":"Adakitas","fam.normative":"Normativos y proyecciones","fam.general":"Multielementos y uso general","fam.waters":"Aguas","arg.winchester_floyd.kind.Zr/TiO2-Nb/Y":"Zr/TiO₂ – Nb/Y","arg.winchester_floyd.kind.SiO2-Nb/Y":"SiO₂ – Nb/Y","arg.winchester_floyd.kind.SiO2-Zr/TiO2":"SiO₂ – Zr/TiO₂","arg.R1R2.scheme.volcanic":"Rocas volcánicas","arg.R1R2.scheme.plutonic":"Rocas plutónicas","arg.K2O_SiO2.scheme.peccerillo":"Peccerillo y Taylor (1976)","arg.K2O_SiO2.scheme.lemaitre":"Le Maitre et al. (1989)","arg.K2O_SiO2.scheme.rickwood":"Rickwood (1989), bandas","arg.pearce_cann.kind.Ti-Zr-Y":"Ti–Zr–Y (ternario)","arg.pearce_cann.kind.Ti-Zr-Sr":"Ti–Zr–Sr (ternario)","arg.pearce_cann.kind.Ti-Zr":"Ti–Zr (x–y)","arg.wood.kind.Th-Hf-Ta":"Th–Hf–Ta","arg.wood.kind.Th-Zr-Nb":"Th–Zr–Nb","arg.pearce_granite.kind.Nb-Y":"Nb – Y","arg.pearce_granite.kind.Ta-Yb":"Ta – Yb","arg.pearce_granite.kind.Rb-(Y+Nb)":"Rb – (Y + Nb)","arg.pearce_granite.kind.Rb-(Yb+Ta)":"Rb – (Yb + Ta)","arg.yoder_tilley.kind.3D":"Tetraedro (3D)","arg.yoder_tilley.kind.2D":"Tres triángulos (Thompson, 1984)","arg.cmas.kind.CS-MS-A":"CS–MS–A","arg.cmas.kind.Ne-Di-Qz":"Ne–Di–Qz","arg.spider.norm.chondrite":"Condrito C1","arg.spider.norm.mantle":"Manto primitivo","arg.spider.norm.nmorb":"N-MORB","arg.spider.norm.oib":"OIB","op.marker.o":"Círculo","op.marker.s":"Cuadrado","op.marker.^":"Triángulo","op.marker.D":"Rombo","op.marker.v":"Triángulo invertido","op.marker.*":"Estrella","op.marker.x":"Cruz","op.esquema_tas.lemaitre":"Le Maitre et al. (1989), volcánicas","op.esquema_tas.cox_volcanic":"Cox et al. (1979), volcánicas","op.esquema_tas.cox_plutonic":"Cox–Wilson, plutónicas","op.normalization.N74":"Nakamura (1974)","op.normalization.SM89":"Sun y McDonough (1989)","op.normalization.MS95":"McDonough y Sun (1995)","op.iron.medido":"FeO y Fe₂O₃ medidos","op.iron.lemaitre_volcanic":"Repartir FeOT: Le Maitre (1976), volcánicas","op.iron.lemaitre_plutonic":"Repartir FeOT: Le Maitre (1976), plutónicas","op.iron.razon":"Repartir FeOT con una razón Fe₂O₃/FeO fija","op.minima.H2O":"Con H₂O","op.minima.dry":"Seco","op.minima.An":"Con An","op.minima.F":"Con F","op.mode.samples":"Una línea por muestra","op.mode.area":"Área mínimo–máximo","op.mode.both":"Área y líneas","op.units.mg/L":"mg/L","op.units.meq/L":"meq/L","op.trace_units.mg/L":"mg/L","op.trace_units.ug/L":"µg/L (ppb)","op.censored.half":"Mitad del límite","op.censored.missing":"Faltantes","op.escala_stiff.common":"Común (anchos comparables)","op.escala_stiff.sample":"Propia de cada panel","d.TAS.uso":"Nombrar rocas volcánicas frescas o plutónicas con el esquema 'cox_plutonic'.","d.TAS.evitar":"Evita: Rocas alteradas, cuyos Na2O y K2O pueden haber cambiado: véase winchester_floyd. Rocas plutónicas con los esquemas 'lemaitre' y 'cox_volcanic'. Nombrar muestras próximas a un límite de los esquemas de Cox, que son aproximados.","d.R1R2.uso":"Clasificar rocas volcánicas o plutónicas por los cationes de elementos mayores.","d.R1R2.evitar":"Evita: Usar nombres volcánicos para muestras plutónicas o viceversa.","d.jensen.uso":"Comparar rocas volcánicas subalcalinas en proporciones catiónicas.","d.jensen.evitar":"Evita: Clasificar rocas fuera de las series volcánicas subalcalinas representadas por los campos.","d.winchester_floyd.uso":"Comparar rocas volcánicas mediante razones de elementos traza y óxidos.","d.winchester_floyd.evitar":"Evita: Usar un panel de sílice si la alteración ha cambiado la sílice.","d.AFM.uso":"Comparar tendencias de enriquecimiento en hierro en series volcánicas.","d.AFM.evitar":"Evita: Inferir la tendencia de una serie a partir de un análisis.","d.K2O_SiO2.uso":"Comparar series de potasio a un contenido de sílice dado.","d.K2O_SiO2.evitar":"Evita: Tratar como intercambiables los campos de distintos esquemas.","d.miyashiro.uso":"Comparar tendencias de FeOT/MgO con la sílice.","d.miyashiro.evitar":"Evita: Inferir una tendencia de enriquecimiento en hierro a partir de una sola composición.","d.shand.uso":"Comparar índices molares de saturación en alúmina.","d.shand.evitar":"Evita: Inferir proporciones modales solo a partir de la saturación global en alúmina.","d.pearce_cann.uso":"Comparar composiciones de basaltos con campos tectónicos.","d.pearce_cann.evitar":"Evita: Aplicar los campos de basaltos fuera de 12 \u003c CaO + MgO \u003c 20 wt%.","d.wood.uso":"Comparar rocas volcánicas en los ternarios de Wood.","d.wood.evitar":"Evita: Asignar un origen tectónico único a partir de una sola proyección ternaria.","d.meschede.uso":"Comparar afinidades de basaltos con Zr, Nb e Y.","d.meschede.evitar":"Evita: Inferir un ambiente tectónico único solo con este gráfico.","d.shervais.uso":"Examinar Ti y V en basaltos.","d.shervais.evitar":"Evita: Usar solo Ti/V para establecer el origen tectónico de un basalto.","d.cabanis.uso":"Comparar series de basaltos con La, Y y Nb.","d.cabanis.evitar":"Evita: Tomar una posición como prueba de contaminación cortical.","d.mullen.uso":"Comparar basaltos y andesitas basálticas mediante óxidos menores.","d.mullen.evitar":"Evita: Aplicar los campos a rocas fuera del intervalo de 45–54 wt% de SiO2.","d.cr_y.uso":"Comparar basaltos mediante Cr e Y.","d.cr_y.evitar":"Evita: Establecer el origen tectónico de un basalto solo con Cr e Y.","d.tkp.uso":"Comparar campos de basaltos oceánicos y no oceánicos.","d.tkp.evitar":"Evita: Basaltos alterados, fraccionados o alcalinos.","d.taktip.uso":"Comparar basaltos continentales con campos de rift y meseta.","d.taktip.evitar":"Evita: Usar esta comparación como clasificación general de rocas.","d.pearce_granite.uso":"Comparar patrones de elementos traza de granitos con campos tectónicos.","d.pearce_granite.evitar":"Evita: Asignar un ambiente tectónico a partir de un solo campo.","d.harris.uso":"Comparar composiciones de granitos mediante Hf, Rb y Ta.","d.harris.evitar":"Evita: Tomar la pertenencia a un campo como prueba de colisión.","d.la_yb.uso":"Comparar La/Yb e Yb normalizados a condrito.","d.la_yb.evitar":"Evita: Inferir fusión de la placa subducida solo por la firma de La/Yb normalizada a condrito.","d.sr_y.uso":"Buscar firmas de Sr/Y similares a las de adakitas.","d.sr_y.evitar":"Evita: Inferir fusión de la placa subducida solo a partir de Sr/Y.","d.barker.uso":"Comparar proporciones de feldespatos normativos en granitoides.","d.barker.evitar":"Evita: Interpretar feldespatos normativos como proporciones modales observadas.","d.streckeisen_lemaitre.uso":"Aproximar la clasificación modal a partir de una norma química.","d.streckeisen_lemaitre.evitar":"Evita: Presentar el resultado como proporciones modales QAPF medidas.","d.qz_ab_or.uso":"Comparar composiciones graníticas con puntos de referencia experimentales.","d.qz_ab_or.evitar":"Evita: Leer la presión directamente de la posición de una muestra.","d.yoder_tilley.uso":"Comparar composiciones normativas de basaltos en dos o tres dimensiones.","d.yoder_tilley.evitar":"Evita: Equiparar minerales normativos con fenocristales observados.","d.cmas.uso":"Comparar proyecciones desde olivino en CMAS.","d.cmas.evitar":"Evita: Tratar una proyección como una composición total completa.","d.scatter.uso":"Comparar dos variables de la tabla.","d.scatter.evitar":"Evita: Tratar texto categórico como mediciones numéricas.","d.harker.uso":"Comparar varias variables respecto de una variable común.","d.harker.evitar":"Evita: Suponer que cada panel contiene las mismas muestras si los datos están incompletos.","d.ternary.uso":"Comparar cantidades relativas de tres componentes.","d.ternary.evitar":"Evita: Comparar totales absolutos solo a partir de las posiciones.","d.spider.uso":"Comparar patrones multielementales o de tierras raras con los elementos en ppm.","d.spider.evitar":"Evita: Valores ya normalizados: usa spiderplot. Interpretar una línea discontinua, un área o un valor estimado desde un óxido como una medición. Interpretar un área como intervalo estadístico: va del mínimo al máximo.","d.piper.uso":"Clasificar aguas y comparar grupos por las proporciones de sus iones mayores.","d.piper.evitar":"Evita: Comparar concentraciones, que el diagrama no muestra: véase stiff. Aguas ácidas, donde H+, Al o Fe pueden ser importantes. Aguas con otros iones importantes, como NH4, que el diagrama ignora. Tomar una recta de muestras como prueba de mezcla.","d.stiff.uso":"Comparar concentraciones de iones mayores como polígonos.","d.stiff.evitar":"Evita: Comparar anchos de polígonos entre escalas distintas.","d.cl_so4_hco3.uso":"Comparar aguas termales mediante aniones mayores.","d.cl_so4_hco3.evitar":"Evita: Usar la alcalinidad como bicarbonato sin comprobar el carbonato.","d.cl_li_b.uso":"Comparar Cl, Li y B en aguas termales.","d.cl_li_b.evitar":"Evita: Inferir concentraciones absolutas de solutos a partir de las proporciones relativas de Cl, Li y B.","d.na_k_mg.uso":"Evaluar el equilibrio agua–roca en aguas termales casi neutras.","d.na_k_mg.evitar":"Evita: Interpretar temperaturas sin cautela en aguas ácidas, muy diluidas o mezcladas.","m.single_oxide":"Muestras con FeOT calculado con un solo óxido de hierro: {count}. Solo es correcto si ese óxido es el hierro total; de lo contrario, FeOT queda demasiado bajo.","m.group_missing":"Muestras sin grupo en «{column}»: {count}. Se grafican en Others.","m.closure_disabled":"Los óxidos no se normalizaron a 100 wt%: es la opción elegida.","m.closure_unavailable":"Se graficó sin normalizar a 100 wt% porque faltan columnas: {columns}.","m.not_normalized":"Muestras graficadas sin normalizar a 100 wt% por datos faltantes: {count} ({columns}).","m.approximate_closure":"Normalización aproximada en {count} muestras: faltan valores de {columns}.","m.missing_value":"Muestras no graficadas por datos faltantes: {count}. Columnas: {campos}.","m.impossible_values":"Valores negativos o infinitos en {columns} ({count}); se tratan como faltantes.","m.invalid_text":"Texto no numérico tomado como faltante. Revisa los datos y el separador decimal.","m.iron_text":"Texto no numérico en FeO, Fe2O3 o FeOT en {count} muestras. Se tomó como faltante.","m.comma_text":"Si la coma es decimal, elige «coma» en las opciones de lectura. Revisa los separadores de miles.","m.coordinate_y":"Con X presente, Y podría ser una coordenada; se conservan sus negativos. Si Y es itrio, cambia el nombre de X.","m.basalt_range":"CaO + MgO fuera del intervalo de 12 a 20 wt%: {count} muestras. {accion}","m.silica_range":"Fuera del intervalo de 45 a 54 wt% SiO2: {count} muestras.","m.silica_missing":"No se pudo comprobar el intervalo de SiO2 en {count} muestras.","m.silica_column_missing":"Falta SiO2 para comprobar el intervalo del diagrama.","m.invalid_composition":"Composición no válida en {count} muestras. Revisa valores faltantes y ceros.","m.invalid_ratio":"Razón no válida en {count} muestras. Revisa valores faltantes y denominadores nulos.","m.low_quartz":"Cuarzo normativo de 10 % o menos: {count} muestras. {accion}","m.low_granitic":"ab + or + Q normativos de 80 wt% o menos: {count} muestras. {accion}","m.missing_oxides":"Sin norma por óxidos faltantes: {count} muestras.","m.insufficient_silica":"Sin norma por SiO2 insuficiente: {count} muestras.","m.missing_iron":"Falta FeO o Fe2O3 en {count} muestras. Para usar FeOT, elige cómo repartirlo en Opciones.","m.no_feldspar":"Sin feldespatos normativos: {count} muestras no graficadas.","m.undefined_anor":"ANOR no definido por ausencia de or y an normativos: {count} muestras.","m.invalid_projection":"No se pudieron proyectar {count} muestras por datos faltantes o solo ceros.","m.outside_triangle":"Fuera del triángulo por componentes negativos: {count} muestras no graficadas.","m.spider_summary":"Muestras utilizadas en el gráfico multielemental: {count} de {total}.","m.element_missing":"Elementos sin columna, no graficados: {columns}.","m.adjustments":"Para graficar sin ajustes, activa la opción de datos tal como se informaron.","m.zero_removed":"Ceros tomados como faltantes por la escala logarítmica: {columns}.","m.gap_too_large":"Hay vacíos sin unir porque superan el máximo elegido de elementos consecutivos sin datos.","m.bridged_gaps":"Los vacíos unidos con líneas discontinuas no son datos.","m.note_shown":"La nota bajo los ejes explica los símbolos.","m.oxide_estimate":"Valores calculados desde óxidos, no medidos: {columns} en {count} muestras. Se requieren óxidos en wt% y elementos en ppm. Las estimaciones pueden ser poco realistas; se conservan las mediciones válidas.","m.no_estimate":"No se calculó ningún valor desde óxidos.","m.area_inside":"En las áreas, algunos valores calculados no son los límites del área.","m.area_limits":"Quedan vacíos abiertos en las áreas por superar el máximo de elementos consecutivos sin datos.","m.area_estimates":"Los símbolos huecos indican límites de área estimados desde óxidos.","m.area_gaps":"Los bordes discontinuos unen vacíos en las áreas; no son datos.","m.areas":"Las áreas van del mínimo al máximo; no son intervalos estadísticos.","m.charge_balance":"Balance iónico: muestras con error superior al {tolerance} %: {count}. {accion}","m.invalid_water":"Muestras no graficadas por datos de agua faltantes o inválidos: {count}.","m.trace_units":"Li o B supera a Cl en {count} muestras. Revisa las unidades en el archivo original.","m.zero_value":"Muestras no graficadas por un cero: {count}. Si es un límite de detección, escribe «\u003clímite».","m.zero_total":"La suma de cationes o aniones es cero en {count} muestras.","m.below_limit":"Hay valores bajo el límite de detección. Se aplicó la opción de censura elegida.","m.optional_missing":"Se usaron muestras sin algún componente opcional.","m.alkalinity":"Hay muestras de pH alto sin CO3. Revisa si HCO3 representa la alcalinidad total.","m.mg_number":"Mg# calculado como 100 MgO / (MgO + FeO) en moles, con {porcentaje} % de FeOT como FeO.","m.feldspathoids":"Las muestras con feldespatoides normativos quedan fuera de este diagrama.","m.empty_norm":"No se grafican muestras sin ab, or ni Q normativos.","m.only_olivine":"No se pueden proyectar muestras con solo olivino.","m.only_plagioclase":"No se pueden proyectar muestras con solo plagioclasa.","m.no_adjustments":"Se muestran los datos sin ajustes.","m.partial_closure":"Se normalizaron muestras sin todos los componentes.","m.no_normalization":"Hay elementos sin referencia de normalización.","m.invalid_norm":"Valores normativos fuera del intervalo del gráfico.","m.no_data":"No hay datos para graficar.","m.excluded":"Muestras excluidas por la opción elegida; no se graficaron.","m.plotted":"Igual se dibujan.","u.excluidas":"Filas de datos excluidas (desde 1)"}},"trabajador":"\"use strict\";\n/* Web Worker: carga Pyodide y geochem, y atiende los pedidos de la página uno a uno. */\nlet py = null;\nlet atender = null;\nlet excelListo = false;\nlet versiones = null;\nlet cola = Promise.resolve();\n\nfunction avanzar(paso) {\n  postMessage({ tipo: \"avance\", paso });\n}\n\nasync function iniciar({ config, recursos, motor }) {\n  const base = `https://cdn.jsdelivr.net/pyodide/v${config.pyodide}/full/`;\n  versiones = config;\n  avanzar(0); // Pyodide\n  importScripts(`${base}pyodide.js`);\n  py = await loadPyodide({ indexURL: base });\n  avanzar(1); // pandas y Matplotlib\n  const fallos = [];\n  await py.loadPackage([\"micropip\", \"numpy\", \"pandas\", \"matplotlib\"], {\n    messageCallback() {},\n    errorCallback(texto) { fallos.push(texto); },\n  });\n  if (fallos.length) throw new Error(fallos.join(\"; \"));\n  avanzar(2); // geochem, desde PyPI\n  await instalar(`geochem==${config.geochem}`);\n  avanzar(3); // desde aquí ya no hay descargas\n  py.FS.writeFile(\"/home/pyodide/motor.py\", motor);\n  py.globals.set(\"_recursos_json\", JSON.stringify(recursos));\n  py.runPython(\"import motor, json\\n_catalogo = motor.configurar(_recursos_json)\\ndel _recursos_json\");\n  atender = py.runPython(\n    \"lambda accion, datos, bytes_js=None: motor.atender(accion, datos, \"\n    + \"None if bytes_js is None else bytes_js.to_bytes())\");\n}\n\nasync function instalar(requisito) {\n  const micropip = py.pyimport(\"micropip\");\n  try {\n    await micropip.install(requisito);\n  } finally {\n    micropip.destroy();\n  }\n}\n\nasync function responder({ id, accion, datos, bytes }) {\n  if (accion === \"iniciar\") {\n    await iniciar(datos);\n    return { id, ok: true, resultado: JSON.parse(py.runPython(\"json.dumps(_catalogo)\")) };\n  }\n  if (accion === \"abrir\" && /\\.xls[xm]$/i.test(datos.nombre) && !excelListo) {\n    await instalar(`openpyxl==${versiones.openpyxl}`);\n    excelListo = true;\n  }\n  const texto = JSON.stringify(datos);\n  const salida = bytes ? atender(accion, texto, bytes) : atender(accion, texto);\n  if (typeof salida === \"string\") return { id, ...JSON.parse(salida) };\n  const contenido = salida.toJs().slice();\n  salida.destroy();\n  return { id, ok: true, resultado: contenido };\n}\n\nonmessage = ({ data }) => {\n  cola = cola.then(async () => {\n    try {\n      postMessage(await responder(data));\n    } catch (error) {\n      const original = String((error && error.message) || error);\n      postMessage({ id: data.id, ok: false, error: { clave: \"e.python\", original } });\n    }\n  });\n};\n","ejemplos":{"synthetic_example_waters.csv":"Sample,Area,pH,Ca,Mg,Na,K,Cl,SO4,HCO3,Li,B\nSYN-R1,Rivers (synthetic),7.49,32.0,8.35,15.3,2.47,21.6,22.2,119.0,\u003c0.02,0.037\nSYN-R2,Rivers (synthetic),7.94,40.3,11.1,21.0,3.32,37.6,30.9,136.0,0.0216,0.0791\nSYN-R3,Rivers (synthetic),7.79,43.3,13.1,25.4,4.41,47.0,39.0,144.0,0.0357,0.125\nSYN-R4,Rivers (synthetic),7.54,49.7,13.8,34.1,5.18,56.4,46.8,162.0,0.0493,0.151\nSYN-R5,Rivers (synthetic),7.52,53.0,16.9,39.6,5.86,71.9,61.4,160.0,0.0579,0.201\nSYN-T1,Thermal (synthetic),6.83,37.6,3.93,603.0,60.2,928.0,86.2,162.0,4.12,14.1\nSYN-T2,Thermal (synthetic),7.31,34.3,3.15,813.0,99.0,1280.0,76.5,141.0,5.62,19.4\nSYN-T3,Thermal (synthetic),7.43,29.7,2.09,975.0,148.0,1540.0,70.8,112.0,7.3,24.5\nSYN-T4,Thermal (synthetic),8.27,27.1,1.08,1180.0,167.0,1940.0,70.1,87.4,9.48,32.7\nSYN-T5,Thermal (synthetic),7.39,23.1,0.117,1360.0,217.0,2240.0,60.5,64.1,11.7,39.0\nSYN-M1,Mixtures (synthetic),6.54,47.2,14.6,114.0,14.3,94.5,130.0,213.0,0.626,2.24\nSYN-M2,Mixtures (synthetic),6.57,43.8,12.1,213.0,22.0,247.0,127.0,209.0,1.24,4.16\nSYN-M3,Mixtures (synthetic),7.14,40.9,9.81,318.0,30.7,404.0,274.0,211.0,1.9,5.95\nSYN-M4,Mixtures (synthetic),7.51,35.6,7.7,412.0,39.5,556.0,113.0,193.0,2.39,7.97\n","synthetic_example_rocks.csv":"Sample,Suite,SiO2,TiO2,Al2O3,FeO,Fe2O3,MnO,MgO,CaO,Na2O,K2O,P2O5,V,Cr,Ni,Rb,Sr,Y,Zr,Nb,Ba,Cs,Hf,Ta,Pb,Th,U,La,Ce,Pr,Nd,Sm,Eu,Gd,Tb,Dy,Ho,Er,Tm,Yb,Lu\nSYN-B01,Basalts (synthetic),48.7,1.171,15.69,8.71,1.67,0.178,8.59,12.01,2.3,0.24,0.127,275.0,327.0,140.0,4.08,184.0,23.6,73.2,3.08,58.9,\u003c0.1,1.91,0.209,1.2,0.353,0.12,4.71,12.1,1.83,8.9,2.83,1.07,3.74,0.657,4.17,0.96,2.53,0.394,2.4,0.347\nSYN-B02,Basalts (synthetic),49.82,1.303,15.3,8.66,1.65,0.174,8.03,11.59,2.37,0.33,0.16,278.0,295.0,136.0,5.72,198.0,23.6,83.1,4.92,84.8,0.131,2.18,0.294,1.29,0.561,0.184,6.05,15.7,2.21,10.8,3.0,1.15,3.92,0.647,4.27,0.89,2.43,0.386,2.51,0.37\nSYN-B03,Basalts (synthetic),48.56,1.448,15.9,8.94,1.75,0.17,7.95,11.61,2.46,0.43,0.186,269.0,298.0,126.0,7.8,232.0,24.4,95.9,6.84,111.0,\u003c0.1,2.46,0.433,1.52,0.752,0.227,7.82,19.2,2.69,12.0,3.49,1.27,4.07,0.679,4.5,0.912,2.57,0.387,2.43,0.372\nSYN-B04,Basalts (synthetic),49.27,1.617,15.78,8.89,1.75,0.179,8.0,10.67,2.55,0.49,0.203,261.0,269.0,118.0,9.28,242.0,26.1,109.0,8.42,139.0,0.209,2.68,0.555,1.76,1.02,0.272,9.48,22.2,2.91,13.4,3.52,1.31,4.37,0.768,4.88,0.971,2.6,0.384,2.54,0.357\nSYN-B05,Basalts (synthetic),49.72,1.59,14.88,8.94,1.89,0.162,7.59,11.12,2.69,0.58,0.235,279.0,257.0,114.0,11.1,264.0,25.4,124.0,10.4,176.0,0.238,2.95,0.632,1.8,1.16,0.334,11.2,25.5,3.45,16.0,4.02,1.33,4.46,0.738,4.59,0.966,2.68,0.4,2.32,0.366\nSYN-B06,Basalts (synthetic),50.19,1.838,15.1,9.0,1.84,0.176,7.22,10.46,2.66,0.65,0.262,292.0,222.0,101.0,13.3,294.0,27.4,126.0,12.7,197.0,0.261,3.33,0.739,1.86,1.32,0.38,12.9,28.9,3.99,17.3,4.26,1.39,4.78,0.753,5.13,0.987,2.84,0.375,2.42,0.358\nSYN-B07,Basalts (synthetic),49.89,1.967,15.09,8.8,2.09,0.172,6.92,10.69,2.75,0.75,0.288,279.0,197.0,95.2,14.8,326.0,26.7,147.0,13.4,225.0,0.319,3.45,0.856,2.14,1.49,0.443,14.0,31.6,4.15,18.0,4.46,1.45,4.96,0.801,5.06,0.968,2.81,0.377,2.4,0.365\nSYN-B08,Basalts (synthetic),50.47,2.167,15.03,9.26,1.97,0.176,6.64,9.76,2.82,0.8,0.296,289.0,171.0,83.4,16.3,338.0,29.1,147.0,15.8,228.0,0.333,3.5,0.953,2.25,1.7,0.51,15.7,36.2,4.63,19.9,4.86,1.61,5.25,0.862,5.28,1.03,2.79,0.395,2.43,0.362\nSYN-B09,Basalts (synthetic),50.23,2.218,14.56,9.27,2.15,0.173,6.55,9.98,3.03,0.9,0.33,291.0,162.0,76.6,19.1,376.0,27.4,168.0,17.8,269.0,0.382,3.92,1.12,2.34,1.85,0.555,17.2,38.0,4.97,21.8,5.17,1.7,5.41,0.885,5.3,1.02,2.76,0.369,2.43,0.347\nSYN-B10,Basalts (synthetic),50.45,2.297,14.31,9.52,2.23,0.188,6.28,9.77,3.06,0.94,0.355,306.0,140.0,68.0,20.2,377.0,28.8,172.0,18.7,299.0,0.402,4.06,1.21,2.64,2.16,0.583,18.4,40.8,5.28,23.1,5.37,1.75,5.62,0.91,5.33,1.04,2.8,0.388,2.33,0.355\nSYN-A01,Andesites (synthetic),54.33,0.979,17.56,5.35,2.63,0.139,4.87,8.54,3.54,1.26,0.212,201.0,94.4,43.7,33.3,641.0,17.8,119.0,5.01,364.0,1.29,2.93,0.381,6.91,3.34,1.01,13.9,31.0,3.82,16.3,3.67,1.15,3.49,0.568,3.32,0.62,1.83,0.277,1.73,0.275\nSYN-A02,Andesites (synthetic),54.76,0.963,17.89,4.78,2.6,0.135,4.66,8.03,3.87,1.5,0.206,184.0,87.3,42.6,38.8,611.0,17.4,123.0,5.4,383.0,1.44,3.07,0.41,8.15,4.3,1.15,14.8,31.3,4.09,16.8,3.87,1.11,3.54,0.535,3.03,0.608,1.81,0.254,1.75,0.265\nSYN-A03,Andesites (synthetic),57.13,0.894,17.44,4.47,2.26,0.129,3.97,7.58,3.74,1.57,0.209,164.0,71.7,34.4,45.4,575.0,17.2,123.0,5.69,448.0,1.54,3.36,0.453,8.24,4.72,1.37,16.3,33.3,4.17,16.8,3.66,1.08,3.38,,3.14,0.602,1.69,0.254,1.6,0.254\nSYN-A04,Andesites (synthetic),58.97,0.805,17.5,3.96,2.15,0.118,3.7,6.42,3.76,1.82,0.194,151.0,67.7,32.8,49.4,574.0,16.3,128.0,6.29,475.0,1.76,3.37,0.505,9.08,5.34,1.6,18.1,35.3,4.43,17.8,3.74,1.01,3.32,0.469,2.97,0.554,1.61,0.255,1.57,0.244\nSYN-A05,Andesites (synthetic),60.15,0.779,16.32,4.08,2.1,0.113,3.42,6.17,4.12,1.95,0.185,128.0,52.4,27.0,60.7,556.0,15.4,137.0,6.2,518.0,1.92,3.38,0.555,10.4,5.73,1.93,17.1,36.9,4.61,17.4,3.56,1.01,3.29,0.478,2.8,0.549,1.53,0.232,1.54,0.234\nSYN-A06,Andesites (synthetic),61.73,0.744,16.17,3.54,1.99,0.107,2.96,5.61,4.12,2.23,0.194,112.0,43.3,21.0,59.7,546.0,15.2,138.0,6.73,533.0,2.17,3.62,0.57,11.8,6.72,2.11,19.2,38.9,4.8,17.7,3.57,1.02,3.23,0.458,2.63,0.492,1.53,0.225,1.47,0.223\nSYN-A07,Andesites (synthetic),62.85,0.615,17.19,2.93,1.7,0.097,2.4,5.02,4.17,2.27,0.167,101.0,33.6,16.4,68.6,527.0,14.7,151.0,7.16,574.0,2.45,3.88,0.593,11.1,7.55,2.17,21.3,40.8,5.25,19.0,3.56,1.04,3.03,0.44,2.46,0.498,1.43,0.208,1.46,0.214\nSYN-A08,Andesites (synthetic),64.35,0.607,16.37,2.81,1.61,0.09,2.05,4.61,4.17,2.57,0.167,83.2,25.4,12.1,72.0,514.0,13.3,146.0,7.24,625.0,2.69,4.1,0.626,12.6,7.79,2.52,22.4,43.4,5.15,19.7,3.53,0.931,3.17,0.444,2.3,0.486,1.37,0.206,1.34,0.204\nSYN-G01,Granites (synthetic),70.67,0.38,14.24,1.8,0.94,0.062,0.93,2.73,3.92,3.61,0.113,38.9,8.89,4.98,118.0,293.0,19.8,164.0,10.5,701.0,3.96,4.65,1.03,17.7,13.0,3.66,32.6,58.5,6.55,23.2,4.24,0.84,3.31,0.545,3.25,0.636,1.85,0.281,1.89,0.305\nSYN-G02,Granites (synthetic),70.88,0.336,14.61,1.61,0.89,0.059,0.84,2.45,4.08,3.54,0.098,33.5,8.5,4.54,142.0,249.0,20.9,164.0,12.1,673.0,4.72,4.74,1.21,20.0,14.6,4.08,31.4,62.0,6.58,24.0,4.57,0.751,3.77,0.586,3.45,0.704,2.19,0.34,2.36,0.332\nSYN-G03,Granites (synthetic),71.37,0.315,14.75,1.46,0.79,0.055,0.72,2.1,3.77,3.98,0.089,28.5,\u003c5,4.22,156.0,215.0,24.5,157.0,13.1,593.0,5.18,4.75,1.39,20.3,16.3,4.4,30.3,65.0,6.99,25.1,4.67,0.733,4.25,0.664,3.99,0.8,2.53,0.361,2.57,0.401\nSYN-G04,Granites (synthetic),72.9,0.277,14.05,1.32,0.72,0.05,0.6,1.73,3.8,3.88,0.074,25.3,6.41,3.95,171.0,176.0,26.1,154.0,15.2,574.0,5.26,4.99,1.63,21.1,17.5,4.92,32.1,66.0,7.17,25.0,4.9,0.657,4.29,0.742,4.31,0.862,2.58,0.443,2.88,0.391\nSYN-G05,Granites (synthetic),73.01,0.241,14.02,1.18,0.65,0.049,0.53,1.51,4.05,4.09,0.066,19.4,5.72,3.29,195.0,159.0,29.2,150.0,16.5,481.0,6.38,4.81,1.87,23.5,19.8,5.2,32.7,68.0,7.19,26.5,5.22,0.579,4.69,0.76,4.6,0.996,3.11,0.449,3.07,0.469\nSYN-G06,Granites (synthetic),73.72,0.216,13.87,1.01,0.62,0.046,0.39,1.26,3.87,4.34,0.052,15.1,4.83,2.84,205.0,120.0,32.0,144.0,18.1,445.0,6.21,4.95,1.97,23.7,20.8,5.82,33.9,66.1,7.28,26.8,5.5,0.534,5.18,0.836,5.59,1.1,3.37,0.505,3.28,0.497\nSYN-G07,Granites (synthetic),75.32,0.181,12.67,0.9,0.52,0.044,0.28,0.99,3.88,4.58,0.045,11.2,3.86,2.52,208.0,90.8,35.7,143.0,18.8,380.0,7.09,4.71,2.04,25.5,21.7,6.4,35.2,69.0,7.41,27.9,6.1,0.501,5.8,0.962,5.62,1.17,3.52,0.563,3.68,0.513\nSYN-G08,Granites (synthetic),75.44,0.143,13.07,0.81,0.45,0.04,0.16,0.66,3.78,4.81,0.032,6.23,3.07,2.07,237.0,59.5,38.7,137.0,20.9,310.0,7.71,5.0,2.45,25.5,24.5,6.36,31.8,72.4,7.18,28.2,6.1,0.397,5.93,0.987,6.15,1.21,3.64,0.564,3.95,0.563\n"}}</script>
+<script>"use strict";
+/* Interfaz. Los nombres y las celdas de la tabla son datos no confiables: solo se
+   escriben con textContent y propiedades del DOM, nunca con innerHTML.
+   Todos los textos están en textos.en.json y textos.es.json. */
+(() => {
+const R = JSON.parse(document.getElementById("recursos").textContent);
+let C;
+const $ = (id) => document.getElementById(id);
+const DIAGRAMAS = new Map();
+// Map y no un objeto: el usuario puede escribir nombres como «constructor»
+const CLASE = new Map();
+function cargarCatalogo(catalogo) {
+  C = catalogo;
+  CLASE.clear();
+  for (const d of C.diagramas) DIAGRAMAS.set(d.id, d);
+  for (const [clase, nombres] of Object.entries(C.componentes)) {
+    for (const nombre of nombres) CLASE.set(nombre, [...(CLASE.get(nombre) || []), clase]);
+  }
+  pintarTodo();
+}
+const esDe = (comp, clase) => CLASE.get(comp)?.includes(clase) || false;
+const FORMATO = ["title", "tamano", "ms", "marker", "markersize", "legend", "grid"];
+const PASOS = ["espacios", "nombres", "numeros", "feot"];
+const CLAVE_IDIOMA = "geochem-web.lang";
+const MAX_MB = 25;
+const COLUMNAS_VISTA = 40;
+const PASOS_DE_DESCARGA = 3;
+const CANCELADO = "Cancelado";
+
+const S = {
+  idioma: "en", puestos: new Map(),
+  worker: null, urlWorker: null, paso: 0, listo: null, iniciado: false,
+  pendientes: new Map(), siguiente: 1,
+  archivo: null, info: null, args: {}, opciones: {},
+  pasos: Object.fromEntries(PASOS.map((p) => [p, true])),
+  ocupado: false, leyendo: false, exportando: false, lecturas: 0, selecciones: 0,
+  urlImagen: null, resultado: null, error: null, firma: "",
+};
+
+/* ---------- Idioma ---------- */
+/* Escribe un texto con sus datos, igual que texto() en motor.py. */
+function t(clave, datos = {}) {
+  const mostrar = (valor) => {
+    if (Array.isArray(valor)) return valor.map(mostrar).join(", ");
+    if (valor && typeof valor === "object") return t(valor.clave, valor.datos);
+    return String(valor);
+  };
+  return R.textos[S.idioma][clave].replace(/\{(\w+)\}/g, (marca, nombre) =>
+    (datos && Object.hasOwn(datos, nombre) ? mostrar(datos[nombre]) : marca));
+}
+const de = (clave, datos) => ({ clave, datos });
+
+/* Texto que cambia con el estado: se recuerda, para traducirlo al cambiar de idioma. */
+function poner(id, clave, datos) {
+  S.puestos.set(id, clave ? de(clave, datos) : null);
+  $(id).textContent = clave ? t(clave, datos) : "";
+}
+
+function traducirFijos() {
+  document.documentElement.lang = S.idioma;
+  for (const nodo of document.querySelectorAll("[data-t]")) nodo.textContent = t(nodo.dataset.t);
+  for (const nodo of document.querySelectorAll("[data-t-aria]")) nodo.setAttribute("aria-label", t(nodo.dataset.tAria));
+  $("idioma").lang = S.idioma === "en" ? "es" : "en";
+  for (const [id, puesto] of S.puestos) if (puesto) $(id).textContent = t(puesto.clave, puesto.datos);
+}
+
+function cambiarIdioma() {
+  S.idioma = S.idioma === "en" ? "es" : "en";
+  try {
+    localStorage.setItem(CLAVE_IDIOMA, S.idioma);
+  } catch { /* sin almacenamiento, la elección dura lo que dura la página */ }
+  traducirFijos();
+  if (S.info) pintarLectura();
+  pintarGrupos();
+  pintarTodo();
+  if (S.resultado) pintarResultado();
+  if (S.error) mostrarError(S.error);
+}
+
+/* ---------- DOM ---------- */
+function h(etiqueta, props = {}, ...hijos) {
+  const nodo = document.createElement(etiqueta);
+  for (const [clave, valor] of Object.entries(props)) {
+    if (valor === undefined) continue;
+    if (clave.startsWith("on")) nodo.addEventListener(clave.slice(2), valor);
+    else if (clave === "clase") nodo.className = valor;
+    else if (clave.startsWith("aria-") || clave === "for") nodo.setAttribute(clave, valor);
+    else nodo[clave] = valor;
+  }
+  nodo.append(...hijos.filter((x) => x !== null && x !== undefined));
+  return nodo;
+}
+
+const opcionDom = (valor, texto, elegida = false) =>
+  h("option", { value: valor, textContent: texto, selected: elegida });
+const numero = (x) => x.toLocaleString(S.idioma === "es" ? "es-CL" : "en-US", { maximumSignificantDigits: 4 });
+const nota = (texto) => h("p", { clase: "nota", textContent: texto });
+
+/* ---------- Motor (Web Worker) ---------- */
+function crearTrabajador() {
+  // Desde un Blob, para que funcione también al abrir el archivo con doble clic
+  S.urlWorker = URL.createObjectURL(new Blob([R.trabajador], { type: "text/javascript" }));
+  const worker = new Worker(S.urlWorker);
+  worker.onmessage = ({ data }) => {
+    if (worker !== S.worker) return;
+    liberarUrlWorker();
+    if (data.tipo === "avance") {
+      S.paso = data.paso;
+      $("motor-avance").value = data.paso + 1;
+      poner("motor-texto", `u.paso.${data.paso}`, { version: R.config.geochem });
+      return;
+    }
+    const pendiente = S.pendientes.get(data.id);
+    S.pendientes.delete(data.id);
+    if (!pendiente) return;
+    if (data.ok) pendiente.resolver(data.resultado);
+    else pendiente.rechazar(data.error);
+  };
+  worker.onerror = (evento) => {
+    evento.preventDefault();
+    if (worker !== S.worker) return;
+    const original = evento.message || "";
+    const estabaListo = S.iniciado;
+    rechazarTodo({ clave: "e.python", original, inicio: !estabaListo });
+    // Un error del worker fuera de un pedido deja a Python en un estado desconocido
+    if (estabaListo) motorDetenido("u.detenido", { detalle: original || de("u.sin_detalle") });
+  };
+  return worker;
+}
+
+function liberarUrlWorker() {
+  if (S.urlWorker) URL.revokeObjectURL(S.urlWorker);
+  S.urlWorker = null;
+}
+
+function rechazarTodo(error) {
+  const pendientes = [...S.pendientes.values()];
+  S.pendientes.clear();
+  for (const { rechazar } of pendientes) rechazar(error);
+}
+
+function pedir(accion, datos, bytes) {
+  return new Promise((resolver, rechazar) => {
+    const id = S.siguiente++;
+    S.pendientes.set(id, { resolver, rechazar });
+    S.worker.postMessage({ id, accion, datos, bytes });
+  });
+}
+
+function motorDetenido(clave, datos) {
+  if (S.worker) S.worker.terminate();
+  S.worker = null;
+  liberarUrlWorker();
+  S.iniciado = false;
+  $("motor").classList.add("falla");
+  $("motor-avance").hidden = true;
+  $("motor-reintentar").hidden = false;
+  poner("motor-texto", clave, datos);
+  document.documentElement.dataset.motor = "error";
+  actualizarBoton();
+}
+
+function iniciarMotor() {
+  if (S.worker) S.worker.terminate();
+  S.worker = null;
+  liberarUrlWorker();
+  rechazarTodo({ clave: "e.python", original: CANCELADO });
+  S.iniciado = false;
+  S.paso = 0;
+  delete document.documentElement.dataset.motor;
+  $("motor").classList.remove("falla");
+  $("motor-reintentar").hidden = true;
+  $("motor-avance").hidden = false;
+  $("motor-avance").value = 0;
+  poner("motor-texto", "u.preparando");
+  let inicio;
+  try {
+    S.worker = crearTrabajador();
+    inicio = pedir("iniciar", { config: R.config, motor: R.motor,
+      recursos: { version: R.config.geochem, catalogo: R.catalogo, mensajes: R.mensajes, textos: R.textos } });
+  } catch (error) {
+    // Algunos visores prohíben crear el worker, y new Worker falla de inmediato
+    inicio = Promise.reject({ original: String(error), inicio: true });
+  }
+  const propio = S.worker;
+  const lento = setTimeout(() => {
+    if (propio !== S.worker) return;
+    $("motor-reintentar").hidden = false;
+    poner("motor-texto", "u.lento");
+  }, 60000);
+  S.listo = inicio.then((catalogo) => {
+    cargarCatalogo(catalogo);
+    S.iniciado = true;
+    $("motor-avance").hidden = true;
+    $("motor-reintentar").hidden = true;
+    poner("motor-texto", "u.listo", { version: R.config.geochem });
+    document.documentElement.dataset.motor = "listo";
+    actualizarBoton();
+  }, (error) => {
+    if (propio === S.worker && error.original !== CANCELADO) motorDetenido(...explicarInicio(error));
+    throw error;
+  }).finally(() => clearTimeout(lento));
+  S.listo.catch(() => {});
+}
+
+function explicarInicio({ original, inicio }) {
+  const ultima = String(original || "").split("\n").filter(Boolean).pop();
+  const datos = { detalle: ultima ? ultima.slice(0, 200) : de("u.sin_detalle"), consejo: de("u.consejo") };
+  if (inicio) return ["u.bloqueado", datos];
+  if (S.paso >= PASOS_DE_DESCARGA) return ["u.interno", datos];
+  return [navigator.onLine ? "u.red" : "u.sin_red", datos];
+}
+
+/* ---------- Datos ---------- */
+const esLibro = (nombre) => /\.xls[xm]$/i.test(nombre);
+
+async function cargar(nombre, bytes, esEjemplo = false) {
+  S.archivo = { nombre, bytes, esEjemplo };
+  S.info = null;
+  S.args = {};
+  for (const id of ["separador", "decimal", "codificacion"]) $(id).value = "auto";
+  $("hoja").replaceChildren();
+  await leer(false);
+}
+
+/* conservar: mantiene los ejes elegidos; valorArg descarta los que ya no existen. */
+async function leer(conservar) {
+  const { archivo } = S;
+  if (!archivo) return;
+  const lectura = ++S.lecturas;
+  S.leyendo = true;
+  actualizarBoton();
+  limpiarResultado();
+  mostrarError(null);
+  poner("estado", S.iniciado ? "u.leyendo" : "u.en_espera");
+  try {
+    await S.listo;
+    const separador = $("separador").value;
+    const info = await pedir("abrir", { nombre: archivo.nombre, opciones: {
+      separador: separador === "tab" ? "\t" : separador, decimal: $("decimal").value,
+      codificacion: $("codificacion").value, hoja: $("hoja").value,
+    } }, archivo.bytes);
+    if (lectura !== S.lecturas) return;
+    S.leyendo = false;
+    S.info = info;
+    if (!conservar) S.args = {};
+    poner("estado", null);
+    pintarLectura();
+    pintarGrupos();
+    if (!conservar) elegirDiagramaInicial();
+  } catch (error) {
+    if (lectura !== S.lecturas || error.original === CANCELADO) return;
+    S.leyendo = false;
+    S.info = null;
+    poner("estado", null);
+    // Si falla una hoja del libro, se puede elegir otra
+    const libro = esLibro(archivo.nombre);
+    if (libro && error.lectura) pintarHojas(error.lectura);
+    $("lectura").hidden = !S.iniciado || (libro && !error.lectura);
+    $("formato-csv").hidden = libro;
+    $("caja-hoja").hidden = !libro;
+    $("caja-vista").hidden = true;
+    poner("resumen", null);
+    $("avisos-lectura").replaceChildren();
+    if (S.iniciado) mostrarError(error);
+  }
+  pintarTodo();
+}
+
+function pintarHojas(lectura) {
+  $("hoja").replaceChildren(...lectura.hojas.map((x) => opcionDom(x, x, x === lectura.hoja)));
+}
+
+function pintarLectura() {
+  const { info } = S;
+  const { lectura } = info;
+  const libro = lectura.tipo === "xlsx";
+  $("lectura").hidden = false;
+  $("caja-vista").hidden = false;
+  $("formato-csv").hidden = libro;
+  $("caja-hoja").hidden = !libro;
+  if (libro) pintarHojas(lectura);
+  const nombres = { ",": "u.s_coma", ";": "u.s_punto_coma", "\t": "u.s_tab", ".": "u.s_punto" };
+  poner("resumen", libro ? "u.resumen_xlsx" : "u.resumen_csv", {
+    archivo: S.archivo.nombre, filas: info.filas, columnas: info.columnas.length,
+    ...(libro ? { hoja: lectura.hoja } : { separador: de(nombres[lectura.separador]),
+      decimal: de(nombres[lectura.decimal]), codificacion: lectura.codificacion === "utf-8" ? "UTF-8" : "Latin-1" }),
+  });
+  const avisos = [...info.avisos];
+  if (S.archivo.esEjemplo) avisos.unshift({ nivel: "info", clave: "a.sinteticos" });
+  const conComa = info.columnas.filter((c) => c.con_coma > 0).map((c) => c.nombre);
+  if (conComa.length) avisos.push({ nivel: "aviso", clave: "a.con_coma", datos: { nombres: conComa.slice(0, 6) } });
+  if (info.columnas.length > COLUMNAS_VISTA) avisos.push({ nivel: "info", clave: "a.vista", datos: { n: COLUMNAS_VISTA } });
+  pintarAvisos($("avisos-lectura"), avisos);
+  $("vista").replaceChildren(
+    h("thead", {}, h("tr", {}, ...info.columnas.slice(0, COLUMNAS_VISTA).map((c) => h("th", { scope: "col", textContent: c.nombre, title: c.nombre })))),
+    h("tbody", {}, ...info.vista.map((fila) => h("tr", {}, ...fila.map((x) => h("td", { textContent: x, title: x }))))));
+}
+
+function pintarAvisos(lista, avisos) {
+  lista.replaceChildren(...avisos.map((a) =>
+    h("li", { clase: a.nivel, textContent: t(a.clave, a.datos), title: a.original || "" })));
+}
+
+function pintarGrupos() {
+  if (!S.info) {
+    $("grupo").replaceChildren(opcionDom("", t("u.sin_grupos")));
+    return;
+  }
+  const anterior = $("grupo").dataset.archivo === S.archivo.nombre ? $("grupo").value : null;
+  const aptas = S.info.columnas.filter((c) => c.distintos > 0 && c.distintos <= 50);
+  const numerica = (c) => c.numerica || c.parcial;
+  const conjunto = (etiqueta, columnas) => (columnas.length
+    ? [h("optgroup", { label: etiqueta }, ...columnas.map((c) => opcionDom(c.nombre, `${c.nombre} (${c.distintos})`)))]
+    : []);
+  $("grupo").replaceChildren(opcionDom("", t("u.sin_grupos")),
+    ...conjunto(t("u.g_categorias"), aptas.filter((c) => !numerica(c))),
+    ...conjunto(t("u.g_numericas"), aptas.filter(numerica)));
+  $("grupo").dataset.archivo = S.archivo.nombre;
+  if (anterior === null) $("grupo").value = S.archivo.esEjemplo ? S.info.columnas[1].nombre : "";
+  else $("grupo").value = aptas.some((c) => c.nombre === anterior) ? anterior : "";
+}
+
+/* ---------- Reconocimiento de columnas ---------- */
+/* La página no convierte ni pide confirmar: una columna se usa por su nombre y unidad, o
+   se explica cómo corregir el archivo. Todo sale de las casillas y opciones actuales. */
+const diagrama = () => DIAGRAMAS.get($("diagrama").value);
+
+/* Unidades que espera el diagrama, igual que _contexto en motor.py. */
+function contexto(d = diagrama()) {
+  if (d.tabla !== "aguas") return "rocas";
+  if ("units" in d.opciones) return valorOpcion("units", d);
+  return "trace_units" in d.opciones ? valorOpcion("trace_units", d) : "mg/L";
+}
+const reconocidas = (d) => S.info.reconocimiento[`${+S.pasos.espacios}${+S.pasos.nombres}`][contexto(d)];
+
+/* {componente: columna} */
+function asignadas(d) {
+  const { exactas, renombradas } = reconocidas(d);
+  return { ...exactas, ...renombradas };
+}
+
+const hierroCalculable = () => {
+  const a = asignadas();
+  return S.pasos.feot && !a.FeOT && Boolean(a.FeO || a.Fe2O3);
+};
+const mgCalculable = () => Boolean(asignadas().MgO && (asignadas().FeOT || hierroCalculable()))
+  && !S.info.columnas.some((c) => c.nombre.trim() === "Mg#");
+
+/* Unidad que toma geochem, con el valor que usa el catálogo («ug/L»). */
+function unidadEsperada(comp) {
+  if (comp === "pH") return "";
+  const actual = contexto();
+  if (actual === "ug/L") return comp === "Li" || comp === "B" ? "ug/L" : "mg/L";
+  if (actual !== "rocas") return actual;
+  if (esDe(comp, "oxidos")) return "wt%";
+  return esDe(comp, "elementos") ? "ppm" : "mg/L";
+}
+const escribirUnidad = (unidad) => (unidad || "").replace("ug", "µg");
+
+/* Por qué no se usa una columna, y cómo corregirlo. */
+function explicarPendiente(p) {
+  const datos = { columna: p.columna, componente: p.componente, unidad: escribirUnidad(p.unidad), esperada: escribirUnidad(p.esperada) };
+  const opcion = p.motivo === "unidad" && ["units", "trace_units"].find((id) => id in diagrama().opciones
+    && (id === "units" || p.componente === "Li" || p.componente === "B")
+    && C.opciones[id].opciones.some((o) => o.valor === p.unidad));
+  return opcion ? t("dec.unidad_opcion", { ...datos, opcion: de(`op.${opcion}`) }) : t(`dec.${p.motivo}`, datos);
+}
+
+/* Requisitos sin ninguna columna, como textos «FeOT / FeO / Fe2O3». */
+function faltantes() {
+  const a = asignadas();
+  return necesidades().grupos.filter((g) => !g.some((c) => a[c])).map((g) => g.join(" / "));
+}
+
+/* Avisos breves, fuera de la sección plegada: solo lo que impide o altera este diagrama. */
+function pintarDecisiones() {
+  const caja = $("decisiones");
+  if (!S.info) {
+    caja.replaceChildren();
+    return;
+  }
+  const d = diagrama();
+  const a = asignadas();
+  const { grupos, opcionales } = necesidades();
+  const usa = new Set([...grupos.flat(), ...opcionales]);
+  const nodos = [];
+  const faltan = faltantes();
+  if (faltan.length) nodos.push(h("p", { clase: "peligro", textContent: t("dec.faltan", { nombres: faltan }) }));
+  if (!S.pasos.feot && grupos.some((g) => g.includes("FeOT")) && !a.FeOT && (a.FeO || a.Fe2O3)) {
+    nodos.push(h("p", { clase: "peligro", textContent: t("dec.feot", { paso: de("p.feot") }) }));
+  }
+  if ("iron" in d.opciones && !valorOpcion("iron")) nodos.push(h("p", { clase: "peligro", textContent: t("dec.hierro") }));
+  for (const comp of usa) {
+    if (!a[comp] || !esDe(comp, "oxidos") || d.tabla === "aguas") continue;
+    const maximo = columnaInfo(a[comp]).max;
+    if (maximo > 100) nodos.push(h("p", { clase: "peligro", textContent: t("dec.mayor_100", { componente: comp, maximo: numero(maximo) }) }));
+  }
+  for (const p of reconocidas().pendientes) {
+    if (usa.has(p.componente)) nodos.push(h("p", { clase: "sugerencia", textContent: explicarPendiente(p) }));
+  }
+  caja.replaceChildren(...nodos);
+}
+
+const columnaInfo = (nombre) => S.info.columnas.find((c) => c.nombre === nombre);
+
+/* Sección plegable y opcional: verificación, nombres que se deben usar y plantillas. */
+function pintarColumnas() {
+  const partes = [];
+  const nodos = [];
+  if (S.info) {
+    const r = reconocidas();
+    const renombradas = Object.entries(r.renombradas);
+    partes.push(t("u.n_reconocidas", { n: Object.keys(asignadas()).length }));
+    if (renombradas.length) partes.push(t("u.n_renombradas", { n: renombradas.length }));
+    if (r.pendientes.length) partes.push(t("u.n_pendientes", { n: r.pendientes.length }));
+    if (r.desconocidas.length) partes.push(t("u.n_desconocidas", { n: r.desconocidas.length }));
+    const faltan = faltantes();
+    if (faltan.length) partes.push(t("u.n_faltan", { nombres: faltan }));
+    nodos.push(nota(t("u.col_intro")));
+    if (renombradas.length) nodos.push(h("p", { textContent: t("u.col_renombradas", { nombres: renombradas.map(([comp, columna]) => `${columna} → ${comp}`) }) }));
+    if (r.desconocidas.length) nodos.push(h("p", { textContent: t("u.col_desconocidas", { nombres: r.desconocidas }) }));
+    if (r.relegadas.length) nodos.push(h("p", { textContent: t("u.col_relegadas", { nombres: r.relegadas.map((p) => `${p.columna} (${p.componente})`) }) }));
+    nodos.push(...r.pendientes.map((p) => h("p", { clase: "sugerencia", textContent: explicarPendiente(p) })));
+    nodos.push(tablaColumnas());
+  } else {
+    partes.push(t("u.columnas.sin_tabla"));
+  }
+  $("columnas-cabecera").textContent = `${t("u.columnas")}: ${partes.join(" · ")}`;
+  const { oxidos, elementos, iones, otros } = C.componentes;
+  nodos.push(h("h3", { textContent: t("u.nombres") }));
+  for (const [clave, nombres] of [["u.nombres_oxidos", oxidos], ["u.nombres_elementos", elementos], ["u.nombres_iones", [...iones, ...otros]]]) {
+    nodos.push(h("p", {}, h("strong", { textContent: t(clave) }), " ", h("span", { clase: "nombres", textContent: nombres.join(", ") })));
+  }
+  nodos.push(nota(t("u.nombres_nota")), h("p", { clase: "fila" },
+    ...[["rocas", "rocks", [...oxidos, ...elementos]], ["aguas", "waters", [...otros, ...iones]]].map(([id, archivo, nombres]) =>
+      h("button", { type: "button", id: `plantilla-${id}`, textContent: t(`u.plantilla_${id}`),
+        onclick: () => guardarArchivo(`geochem_template_${archivo}.csv`, `Sample,Group,${nombres.join(",")}\n`, "text/csv") }))));
+  $("columnas").replaceChildren(...nodos);
+}
+
+function tablaColumnas() {
+  const a = asignadas();
+  const { grupos, opcionales } = necesidades();
+  const usados = [...grupos.flat(), ...opcionales].filter((c) => a[c]);
+  const encabezado = ["componente", "columna", "unidad", "rango", "vacias"];
+  const filas = usados.map((comp) => {
+    const info = columnaInfo(a[comp]);
+    const rango = info.min === null ? "–" : `${numero(info.min)} – ${numero(info.max)}`;
+    return [comp, info.nombre, escribirUnidad(unidadEsperada(comp)), rango, String(info.faltantes)];
+  });
+  if (!filas.length) return null;
+  return h("div", { clase: "deslizable", tabIndex: 0, role: "region", "aria-label": t("u.col_tabla") }, h("table", {},
+    h("caption", { textContent: t("u.col_tabla") }),
+    h("thead", {}, h("tr", {}, ...encabezado.map((x) => h("th", { scope: "col", textContent: t(`u.col_${x}`) })))),
+    h("tbody", {}, ...filas.map((fila) => h("tr", {}, ...fila.map((x) => h("td", { textContent: x, title: x })))))));
+}
+
+/* ---------- Preprocesamiento ---------- */
+function pintarPasos() {
+  const d = diagrama();
+  const aguas = d.tabla === "aguas";
+  const nodos = (aguas ? PASOS.slice(0, 2) : PASOS).map((paso) => casilla(`paso-${paso}`, t(`p.${paso}`), S.pasos[paso],
+    (activa) => { S.pasos[paso] = activa; }, t(`p.${paso}.ayuda`)));
+  if (!aguas) {
+    const admite = "closure" in d.opciones;
+    nodos.push(casilla("paso-closure", t("p.closure"), admite && valorOpcion("closure"),
+      (activa) => { S.opciones[d.id].closure = activa; }, t(admite ? "p.closure.ayuda" : "p.closure.no"), !admite));
+  }
+  nodos.push(h("p", { clase: "nota" }, h("strong", { textContent: t("p.fijo") }), ` ${t(aguas ? "p.fijo.aguas" : "p.fijo.rocas")}`));
+  $("pasos").replaceChildren(...nodos);
+}
+
+/* ---------- Diagramas ---------- */
+function pintarMenu() {
+  const elegido = $("diagrama").value || "TAS";
+  const nombre = (d) => {
+    const propio = t(`d.${d.id}.nombre`);
+    return S.info && !disponible(d) ? t("u.faltan_menu", { nombre: propio }) : propio;
+  };
+  $("diagrama").replaceChildren(...C.familias.map((f) => h("optgroup", { label: t(`fam.${f}`) },
+    ...C.diagramas.filter((d) => d.familia === f).map((d) => opcionDom(d.id, nombre(d), d.id === elegido)))));
+}
+
+/* Alguna variante tiene todas sus columnas reconocidas. */
+function disponible(d) {
+  const a = asignadas(d);
+  const tiene = (c) => a[c];
+  const cumple = (items) => items.every((i) => (i.una_de || [i]).some(tiene));
+  if (d.tabla === "general") return true;
+  if (d.id === "spider") return C.listas_elementos.normalizables.some(tiene);
+  const variantes = d.argumentos.find((x) => x.nombre === "kind")?.opciones || [{}];
+  const hierros = "iron" in d.opciones ? C.opciones.iron.opciones : [{}];
+  return variantes.some((v) => hierros.some((h) => cumple(columnasDe(d, { "arg.kind": v.valor,
+    "opt.iron": h.valor === "medido" ? null : h.valor }).requeridas)));
+}
+
+function columnasDe(d, valores) {
+  const requeridas = [], opcionales = [];
+  for (const id of Object.keys(d.opciones)) {
+    const def = C.opciones[id], clave = `${def.destino}.${def.clave}`;
+    const valor = valorOpcion(id, d);
+    if (!(clave in valores)) valores[clave] = id === "iron" && valor === "medido" ? null : valor;
+  }
+  for (const regla of d.reglas) {
+    const activa = Object.entries(regla.when || {}).every(([clave, condicion]) => {
+      const v = valores[clave];
+      if (condicion.in) return condicion.in.includes(v);
+      if (condicion.not_in) return !condicion.not_in.includes(v);
+      return condicion.contains.every((x) => v.includes(x));
+    });
+    if (!activa) continue;
+    if (regla.role === "required") requeridas.push(...regla.items);
+    else opcionales.push(...regla.all_of);
+  }
+  if (S.pasos.feot && opcionales.includes("FeOT")) opcionales.push("FeO", "Fe2O3");
+  return { requeridas, opcionales };
+}
+
+function elegirDiagramaInicial() {
+  if (diagrama().tabla !== "general" && disponible(diagrama())) return;
+  const piper = DIAGRAMAS.get("piper");
+  const primero = disponible(piper) ? piper : C.diagramas.find((d) => d.tabla !== "general" && disponible(d));
+  if (primero) $("diagrama").value = primero.id;
+}
+
+function valorOpcion(id, d = diagrama()) {
+  const propias = (S.opciones[d.id] ??= {});
+  return id in propias ? propias[id] : d.opciones[id];
+}
+
+/* Valor de un argumento. Un eje elegido que ya no existe (otra tabla, o FeOT con su paso
+   desactivado) no se conserva oculto: lo que se ve en los controles es lo que se envía. */
+function valorArg(arg, columnas) {
+  const elegido = S.args[diagrama().id]?.[arg.nombre];
+  if (arg.tipo === "opcion") return elegido ?? arg.defecto;
+  if (arg.tipo === "elementos") return elegido ?? C.listas_elementos[arg.defecto];
+  if (!S.info) return arg.tipo === "columna" ? "" : [];
+  const lista = columnas ?? columnasGraficables(arg.nombre);
+  const validas = new Set(lista.map(([ref]) => ref));
+  const porComponente = new Map(lista.filter(([, , comp]) => comp).map(([ref, , comp]) => [comp, ref]));
+  const referencia = (componentes) => componentes.map((c) => porComponente.get(c)).find(Boolean) ?? "";
+  const elegir = (ref, defecto) => ref === "" || validas.has(ref) ? ref : referencia(defecto);
+  if (arg.tipo === "columna") return elegir(elegido, arg.defecto);
+  if (arg.tipo === "vertices") return arg.defecto.map((c, i) => elegir(elegido?.[i], c));
+  return (elegido ?? arg.defecto.map((c) => referencia([c]))).filter((ref) => validas.has(ref));
+}
+
+function columnasGraficables(argumento) {
+  const compPorColumna = new Map(Object.entries(asignadas()).map(([comp, columna]) => [columna, comp]));
+  const procesables = new Set(S.info.componentes_numericos);
+  const lista = [];
+  for (const c of S.info.columnas) {
+    const comp = compPorColumna.get(c.nombre);
+    // La rueda puede recuperar datos reconocidos aunque predominen los textos en bruto.
+    if (!c.numerica && !c.parcial && !(S.pasos.numeros && procesables.has(comp))) continue;
+    const etiqueta = c.repetida ? t("u.eje_duplicado", { columna: c.nombre })
+      : comp && comp !== c.nombre.trim() ? `${c.nombre} → ${comp}` : c.nombre;
+    lista.push([`col:${c.nombre}`, etiqueta, comp]);
+  }
+  if (hierroCalculable()) lista.push(["calc:FeOT", t("u.feot_calculado"), "FeOT"]);
+  // Solo harker calcula Mg#, y solo en el eje X
+  if (diagrama().id === "harker" && argumento === "x_col" && mgCalculable()) lista.push(["calc:Mg#", t("u.mg_calculado"), "Mg#"]);
+  return lista;
+}
+
+/* Envuelve un cambio de la interfaz: lo aplica y vuelve a pintar los paneles. */
+function cambiar(funcion, { repintar = true, foco } = {}) {
+  return (evento) => {
+    const destino = foco || evento.target.id;
+    funcion(evento);
+    if (repintar) pintarTodo(destino);
+    else marcarAntigua();
+  };
+}
+
+function pintarArgumentos() {
+  const d = diagrama();
+  $("diagrama-resumen").textContent = t(`d.${d.id}.uso`, { uso: d.scope.use_for });
+  $("diagrama-alcance").textContent = t(`d.${d.id}.evitar`, { evitar: d.scope.avoid.join(" ") });
+  $("argumentos").replaceChildren(...d.argumentos.map(controlArgumento));
+}
+
+function controlArgumento(arg) {
+  const propios = S.args[diagrama().id] ??= {};
+  const id = `arg-${arg.nombre}`;
+  const base = `arg.${diagrama().id}.${arg.nombre}`;
+  const columnas = S.info && ["columna", "columnas", "vertices"].includes(arg.tipo)
+    ? columnasGraficables(arg.nombre) : undefined;
+  const valor = valorArg(arg, columnas);
+  const guardar = (x) => { propios[arg.nombre] = x; };
+  if (arg.tipo === "opcion") {
+    return campo(id, t(`${base}.etiqueta`), h("select", { id, onchange: cambiar((e) => guardar(e.target.value)) },
+      ...arg.opciones.map((o) => opcionDom(o.valor, t(`${base}.${o.valor}`), o.valor === valor))));
+  }
+  if (arg.tipo === "elementos") return controlElementos(valor, guardar);
+  if (!S.info) return nota(t("u.carga_ejes"));
+  if (arg.tipo === "columna") return campo(id, t(`${base}.etiqueta`), selectorColumna(id, valor, guardar, columnas));
+  if (arg.tipo === "vertices") {
+    return h("div", { clase: "rejilla" }, ...[0, 1, 2].map((i) => campo(`${id}-${i}`, t(`${base}.etiqueta.${i}`),
+      selectorColumna(`${id}-${i}`, valor[i], (x) => guardar(valor.map((v, j) => (j === i ? x : v))), columnas))));
+  }
+  const casillas = columnas.map(([ref, texto], i) => casilla(
+    `${id}-${i}`, texto, valor.includes(ref), (activa) => {
+      const otras = valor.filter((x) => x !== ref);
+      guardar(activa ? [...otras, ref] : otras);
+    }));
+  return h("fieldset", {}, h("legend", { textContent: t(`${base}.etiqueta`) }), h("div", { clase: "lista-col" }, ...casillas));
+}
+
+function controlElementos(valor, guardar) {
+  const texto = valor.join(", ");
+  const listas = [["multielemental", "u.l_multi"], ["ree", "u.l_ree"]];
+  const actual = listas.find(([k]) => C.listas_elementos[k].join(", ") === texto);
+  return h("div", {},
+    campo("lista-elementos", t("u.lista_elementos"), h("select", { id: "lista-elementos",
+      onchange: cambiar((e) => { if (e.target.value) guardar([...C.listas_elementos[e.target.value]]); }) },
+    ...listas.map(([k, clave]) => opcionDom(k, t(clave), actual?.[0] === k)),
+    opcionDom("", t("u.l_otra"), !actual))),
+    campo("arg-elements", t("u.elementos_orden"), h("textarea", { id: "arg-elements", rows: 3, value: texto,
+      spellcheck: false, onchange: cambiar((e) => guardar(e.target.value.split(/[\s,;]+/).filter(Boolean))) })));
+}
+
+function campo(id, etiqueta, control, ayuda) {
+  if (ayuda) control.setAttribute("aria-describedby", `${id}-ayuda`);
+  return h("div", { clase: "campo" }, h("label", { for: id, textContent: etiqueta }), control,
+    ayuda ? h("p", { clase: "nota", id: `${id}-ayuda`, textContent: ayuda }) : null);
+}
+
+function casilla(id, etiqueta, activa, alCambiar, ayuda, apagada = false) {
+  const control = h("input", { type: "checkbox", id, checked: activa, disabled: apagada, onchange: cambiar((e) => alCambiar(e.target.checked)) });
+  if (ayuda) control.setAttribute("aria-describedby", `${id}-ayuda`);
+  return h("div", { clase: apagada ? "apagada" : "" }, h("label", { clase: "casilla", for: id }, control, h("span", { textContent: etiqueta })),
+    ayuda ? h("p", { clase: "nota sangria", id: `${id}-ayuda`, textContent: ayuda }) : null);
+}
+
+function selectorColumna(id, valor, alCambiar, columnas) {
+  return h("select", { id, onchange: cambiar((e) => alCambiar(e.target.value)) },
+    opcionDom("", t("u.elige_columna"), !valor),
+    ...columnas.map(([ref, texto]) => opcionDom(ref, texto, ref === valor)));
+}
+
+/* Componentes que usa el diagrama con las opciones actuales. En los gráficos generales
+   son los de las columnas elegidas como ejes, y ninguno es obligatorio. */
+function necesidades() {
+  const d = diagrama();
+  if (d.tabla === "general") {
+    const refs = new Set(d.argumentos.flatMap((arg) => valorArg(arg)));
+    const a = asignadas();
+    const comps = new Set(Object.keys(a).filter((c) => refs.has(`col:${a[c]}`)));
+    if (refs.has("calc:Mg#")) comps.add("MgO").add("FeOT");
+    if (S.pasos.feot && (refs.has("calc:FeOT") || comps.has("FeOT"))) comps.add("FeO").add("Fe2O3");
+    return { grupos: [], opcionales: [...comps] };
+  }
+  const valores = Object.fromEntries(d.argumentos.map((a) => [`arg.${a.nombre}`, valorArg(a)]));
+  const { requeridas, opcionales } = columnasDe(d, valores);
+  if (valores["arg.elements"]) opcionales.push(...valores["arg.elements"].filter((e) => CLASE.has(e)));
+  const vistos = new Set();
+  const nuevo = (c) => !vistos.has(c) && vistos.add(c);
+  const grupos = requeridas.map((i) => (i.una_de || [i]).filter(nuevo)).filter((g) => g.length);
+  return { grupos, opcionales: opcionales.filter(nuevo) };
+}
+
+/* ---------- Opciones ---------- */
+function pintarOpciones() {
+  const ids = Object.keys(diagrama().opciones).filter((i) => i !== "closure");
+  $("opciones").replaceChildren(...ids.filter((i) => !FORMATO.includes(i)).flatMap(controlOpcion));
+  $("opciones-formato").replaceChildren(...ids.filter((i) => FORMATO.includes(i)).flatMap(controlOpcion));
+}
+
+function controlOpcion(id) {
+  const def = C.opciones[id];
+  const propias = (S.opciones[diagrama().id] ??= {});
+  const guardar = (x) => { propias[id] = x; };
+  const dom = `op-${id}`;
+  const etiqueta = t(`op.${id}`);
+  const ayuda = def.ayuda ? t(`op.${id}.ayuda`) : "";
+  const opciones = (elegida) => def.opciones.map((o, i) => opcionDom(o.valor, t(`op.${id}.${o.valor}`), o.valor === elegida));
+  if (def.tipo === "columna_libre") return [controlRotulo(dom, etiqueta, propias, id)];
+  const valor = valorOpcion(id);
+  if (def.tipo === "booleano") return [casilla(dom, etiqueta, valor, guardar, ayuda)];
+  if (def.tipo === "opcion") {
+    return [campo(dom, etiqueta, h("select", { id: dom, onchange: cambiar((e) => guardar(e.target.value)) }, ...opciones(valor)), ayuda)];
+  }
+  if (def.tipo === "varias") {
+    return [h("fieldset", {}, h("legend", { textContent: etiqueta }), ...def.opciones.map((o, i) => casilla(
+      `${dom}-${o.valor}`, t(`op.${id}.${o.valor}`), valor.includes(o.valor), (activa) => guardar(def.opciones.map((x) => x.valor)
+        .filter((x) => (x === o.valor ? activa : valor.includes(x)))))))];
+  }
+  if (def.tipo === "hierro") {
+    const clase = valor && typeof valor === "object" ? "razon" : valor || "";
+    const nodos = [campo(dom, etiqueta, h("select", { id: dom, required: true, onchange: cambiar((e) =>
+      guardar(e.target.value === "razon" ? { razon: "0.15" } : e.target.value || null)) },
+    opcionDom("", t("u.elige_opcion"), !clase), ...opciones(clase)), ayuda)];
+    if (clase === "razon") {
+      nodos.push(campo("op-razon", t("u.razon"), h("input", { type: "number", id: "op-razon", min: 0, max: 10, step: "any",
+        value: valor.razon, oninput: cambiar((e) => guardar({ razon: e.target.value }), { repintar: false }) })));
+    }
+    return nodos;
+  }
+  if (def.tipo === "texto") {
+    return [campo(dom, etiqueta, h("input", { type: "text", id: dom, maxLength: 200, value: valor ?? "", disabled: valor === "",
+      oninput: cambiar((e) => guardar(e.target.value || null), { repintar: false }) }), ayuda),
+    casilla(`${dom}-sin`, t("u.sin_titulo"), valor === "", (activa) => guardar(activa ? "" : null))];
+  }
+  const vacio = def.vacio ? t(`op.${id}.vacio`) : "";
+  if (def.tipo === "numeros") {
+    return [campo(dom, etiqueta, h("input", { type: "text", id: dom, value: (valor || []).join("; "),
+      oninput: cambiar((e) => guardar(e.target.value.split(/[;\s]+/).filter(Boolean).map((x) => x.replace(",", "."))), { repintar: false }) }),
+    [ayuda, t("u.numeros_ayuda"), vacio && t("u.numeros_vacio", { vacio })].filter(Boolean).join(" "))];
+  }
+  return [campo(dom, etiqueta, h("input", { type: "number", id: dom, min: def.min, max: def.max, step: def.entero ? 1 : "any",
+    value: valor ?? "", placeholder: vacio,
+    oninput: cambiar((e) => guardar(e.target.value === "" && vacio ? null : e.target.value), { repintar: false }) }), ayuda)];
+}
+
+function controlRotulo(dom, etiqueta, propias, id) {
+  const columnas = S.info ? S.info.columnas.map((c) => c.nombre) : [];
+  // geochem usa la columna «Sample» si existe: se muestra elegida, para que se vea
+  if (!columnas.includes(propias[id])) propias[id] = columnas.includes("Sample") ? "Sample" : null;
+  return campo(dom, etiqueta, h("select", { id: dom, onchange: cambiar((e) => { propias[id] = e.target.value || null; }) },
+    ...(columnas.includes("Sample") ? [] : [opcionDom("", t("u.fila"), !propias[id])]),
+    ...columnas.map((c) => opcionDom(c, c, c === propias[id]))));
+}
+
+/* ---------- Graficar ---------- */
+function construirPedido() {
+  const d = diagrama();
+  return {
+    diagrama: d.id, args: Object.fromEntries(d.argumentos.map((a) => [a.nombre, valorArg(a)])),
+    opciones: { ...S.opciones[d.id] }, pasos: { ...S.pasos },
+    grupo: $("grupo").value || null,
+  };
+}
+
+function actualizarBoton() {
+  $("graficar").disabled = !S.iniciado || !S.info || S.ocupado || S.leyendo;
+  $("cancelar").hidden = !S.iniciado || !(S.ocupado || S.leyendo || S.exportando);
+  // Mientras se dibuja, Python ya no tiene la figura que se ve en pantalla
+  for (const id of ["bajar-svg", "bajar-png"]) $(id).disabled = !S.iniciado || S.ocupado || S.leyendo || S.exportando;
+}
+
+function marcarAntigua() {
+  $("antigua").hidden = $("salida").hidden || JSON.stringify(construirPedido()) === S.firma;
+}
+
+function pintarTodo(foco) {
+  if (!C) return;
+  pintarMenu();
+  pintarArgumentos();
+  pintarOpciones();
+  pintarPasos();
+  pintarDecisiones();
+  pintarColumnas();
+  actualizarBoton();
+  marcarAntigua();
+  // Los controles se rehacen: el foco del teclado debe seguir en el mismo sitio
+  if (foco) $(foco)?.focus({ preventScroll: true });
+}
+
+function limpiarResultado() {
+  $("salida").hidden = true;
+  $("vacio").hidden = false;
+  if (S.urlImagen) URL.revokeObjectURL(S.urlImagen);
+  S.urlImagen = null;
+  S.resultado = null;
+}
+
+function mostrarError(error) {
+  S.error = error;
+  const caja = $("error");
+  caja.hidden = !error;
+  caja.replaceChildren();
+  if (!error) return;
+  caja.append(h("p", { textContent: t(error.clave || "e.python", error.datos) }));
+  if (error.avisos?.length) {
+    const lista = h("ul");
+    pintarAvisos(lista, error.avisos);
+    caja.append(lista);
+  }
+  if (error.original) {
+    caja.append(h("details", {}, h("summary", { textContent: t("u.original") }), h("pre", { textContent: error.original })));
+  }
+  $("vacio").hidden = true;
+}
+
+async function graficar() {
+  if ($("graficar").disabled) return;
+  const pedido = construirPedido();
+  const firma = JSON.stringify(pedido);
+  const lectura = S.lecturas;
+  S.ocupado = true;
+  actualizarBoton();
+  poner("estado", "u.dibujando");
+  mostrarError(null);
+  try {
+    const resultado = await pedir("graficar", pedido);
+    if (lectura !== S.lecturas) return; // se cargó otra tabla mientras dibujaba
+    limpiarResultado();
+    S.resultado = { ...resultado, diagrama: pedido.diagrama };
+    S.urlImagen = URL.createObjectURL(new Blob([resultado.svg], { type: "image/svg+xml" }));
+    $("imagen").src = S.urlImagen;
+    $("vacio").hidden = true;
+    $("salida").hidden = false;
+    poner("estado", "u.figura_lista", { conteo: textoConteo(resultado) });
+    pintarResultado();
+    S.firma = firma;
+    marcarAntigua();
+  } catch (error) {
+    if (error.original === CANCELADO || lectura !== S.lecturas) return;
+    limpiarResultado();
+    mostrarError(error);
+    poner("estado", "u.no_dibujo");
+  } finally {
+    S.ocupado = false;
+    actualizarBoton();
+  }
+  if (matchMedia("(max-width:62rem)").matches) $("resultado").scrollIntoView();
+}
+
+function pintarResultado() {
+  const r = S.resultado;
+  const conteo = textoConteo(r);
+  poner("conteo", conteo.clave, conteo.datos);
+  $("imagen").alt = `${t(`d.${r.diagrama}.nombre`)}. ${t(conteo.clave, conteo.datos)}`;
+  pintarAvisos($("avisos"), r.avisos.length ? r.avisos : [{ nivel: "info", clave: "a.nada" }]);
+  $("original").textContent = r.original || t("u.sin_mensajes");
+  $("codigo").textContent = r.codigo[S.idioma];
+  const { referencias } = r;
+  for (const panel of r.muestras) {
+    if (!panel.excluded.length) continue;
+    const titulo = [panel.panel, t("u.excluidas")].filter(Boolean).join(": ");
+    const filas = panel.excluded.map((x) => x.index + 1).join(", ");
+    $("avisos").append(h("li", {}, h("details", {}, h("summary", { textContent: titulo }), filas)));
+  }
+  $("referencias").replaceChildren(...(referencias.length ? referencias.map(lineaReferencia)
+    : [h("li", { textContent: t("u.sin_referencias") })]));
+}
+
+function lineaReferencia(clave) {
+  const ref = C.referencias[clave];
+  const enlace = ref.doi && h("a", { href: `https://doi.org/${encodeURI(ref.doi)}`, rel: "noopener noreferrer", textContent: `doi:${ref.doi}` });
+  return h("li", {}, `${ref.citation} `, enlace);
+}
+
+function textoConteo({ filas, conteo }) {
+  const datos = { filas, n: conteo.dibujadas, minimo: conteo.minimo };
+  const varia = conteo.minimo !== undefined && conteo.minimo !== conteo.dibujadas;
+  return de(varia ? "u.conteo_paneles" : "u.conteo", datos);
+}
+
+/* ---------- Descargas ---------- */
+function guardarArchivo(nombre, contenido, tipo) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const enlace = h("a", { href: url, download: nombre });
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+async function descargar(formato) {
+  if (S.ocupado || S.leyendo || S.exportando || !S.resultado) return;
+  const { figura, nombre } = S.resultado;
+  S.exportando = true;
+  actualizarBoton();
+  try {
+    const bytes = await pedir("exportar", { formato, texto: $("texto-svg").value, figura });
+    guardarArchivo(`${nombre}.${formato}`, bytes, formato === "svg" ? "image/svg+xml" : "image/png");
+  } catch (error) {
+    if (error.original !== CANCELADO) mostrarError(error);
+  } finally {
+    S.exportando = false;
+    actualizarBoton();
+  }
+}
+
+async function copiar() {
+  let copiado = true;
+  try {
+    await navigator.clipboard.writeText($("codigo").textContent);
+  } catch {
+    // Sin permiso o sin contexto seguro: copia lo seleccionado
+    getSelection().selectAllChildren($("codigo"));
+    copiado = document.execCommand("copy");
+  }
+  poner("copiar", copiado ? "u.copiado" : "u.copia_manual");
+  setTimeout(() => poner("copiar", "u.copiar"), 2500);
+}
+
+/* ---------- Eventos ---------- */
+/* Olvida la tabla actual, su lectura y cualquier selección en curso. */
+function descartarTabla() {
+  S.selecciones += 1;
+  S.lecturas += 1;
+  S.leyendo = false;
+  S.archivo = null;
+  S.info = null;
+  $("lectura").hidden = true;
+  limpiarResultado();
+  mostrarError(null);
+  poner("estado", null);
+}
+
+async function recibir(archivo) {
+  if (!archivo) return;
+  // Primero deja de valer lo anterior: si este archivo falla, no queda otra tabla activa
+  descartarTabla();
+  const seleccion = S.selecciones;
+  try {
+    if (archivo.size > MAX_MB * 1048576) throw de("e.archivo_grande", { maximo: MAX_MB });
+    if (!/\.(csv|txt|tsv|xlsx|xlsm)$/i.test(archivo.name)) throw de("e.tipo_archivo");
+    S.leyendo = true;
+    pintarTodo();
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    if (seleccion === S.selecciones) await cargar(archivo.name, bytes);
+  } catch (error) {
+    if (seleccion !== S.selecciones) return; // ya se eligió otra tabla
+    S.leyendo = false;
+    pintarTodo();
+    mostrarError(error.clave ? error : { clave: "e.no_leido", original: String(error) });
+  }
+}
+
+function cancelar() {
+  const { leyendo } = S;
+  iniciarMotor();
+  if (!leyendo) {
+    leer(true);
+    return;
+  }
+  // La lectura cancelada no se repite: puede ser la tabla que no termina de abrirse
+  descartarTabla();
+  $("archivo").value = "";
+  poner("estado", "u.lectura_cancelada");
+  pintarTodo();
+}
+
+$("idioma").addEventListener("click", cambiarIdioma);
+$("archivo").addEventListener("change", (e) => recibir(e.target.files[0]));
+for (const boton of document.querySelectorAll("[data-ejemplo]")) {
+  boton.addEventListener("click", () => {
+    descartarTabla();
+    $("archivo").value = "";
+    const nombre = `synthetic_example_${boton.dataset.ejemplo === "aguas" ? "waters" : "rocks"}.csv`;
+    cargar(nombre, new TextEncoder().encode(R.ejemplos[nombre]), true);
+  });
+}
+for (const tipo of ["dragover", "dragleave", "drop"]) {
+  $("zona").addEventListener(tipo, (e) => {
+    e.preventDefault();
+    $("zona").classList.toggle("encima", tipo === "dragover");
+    if (tipo === "drop") recibir(e.dataTransfer.files[0]);
+  });
+}
+for (const id of ["separador", "decimal", "codificacion"]) $(id).addEventListener("change", () => leer(true));
+$("hoja").addEventListener("change", () => leer(false));
+$("diagrama").addEventListener("change", () => pintarTodo("diagrama"));
+$("grupo").addEventListener("change", marcarAntigua);
+$("graficar").addEventListener("click", graficar);
+$("bajar-svg").addEventListener("click", () => descargar("svg"));
+$("bajar-png").addEventListener("click", () => descargar("png"));
+$("copiar").addEventListener("click", copiar);
+$("motor-reintentar").addEventListener("click", () => { iniciarMotor(); leer(true); });
+$("cancelar").addEventListener("click", cancelar);
+
+try {
+  if (localStorage.getItem(CLAVE_IDIOMA) === "es") S.idioma = "es";
+} catch { /* sin almacenamiento: inglés */ }
+poner("copiar", "u.copiar");
+traducirFijos();
+pintarGrupos();
+pintarTodo();
+iniciarMotor();
+})();
+</script>
+</body>
+</html>
